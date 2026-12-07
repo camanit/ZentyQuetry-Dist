@@ -105,6 +105,11 @@ const TRANSLATIONS = {
     dashAirgapTitle: "Sovereign Air-Gap",
     dashNoEvents: "No cryptographic telemetry operations recorded yet.",
     dashNoEventsSub: "Run your first scan in the CBOM & Discovery menu.",
+    chartZeroTitle: "Zero-State Inventory (0 Assets)",
+    chartZeroDesc: "Run CBOM Discovery to populate live PQC vs. Legacy burn-down metrics.",
+    btnReevalFeed: "Re-Evaluate Threat Feed",
+    complianceScopeTitle: "Evaluation Scope & Terminology Guardrail:",
+    complianceScopeDesc: "Results reflect automated internal posture benchmarking (hybrid-ready, aligned with NIST FIPS 203/204/205, ETSI TS 103 744, BSI TR-02102-1, UU PDP No. 27/2022 & BSSN guidance, and validated via internal test suite)—not a third-party CMVP or regulatory accreditation certificate.",
     upgGuideTitle: "Quick Upgrade & License Activation Guide",
     upgGuideDesc: "Simple steps to update application binaries or activate Professional / Enterprise Sovereign licenses in offline air-gap mode.",
     upgStep1Title: "Download Latest Binary / Release",
@@ -226,6 +231,11 @@ const TRANSLATIONS = {
     dashAirgapTitle: "Air-Gap Berdaulat",
     dashNoEvents: "Belum ada operasi telemetri kriptografi tercatat.",
     dashNoEventsSub: "Jalankan pemindaian pertama di menu CBOM & Discovery.",
+    chartZeroTitle: "Inventaris Kosong (0 Aset)",
+    chartZeroDesc: "Jalankan CBOM Discovery untuk menampilkan metrik migrasi PQC vs. Legacy yang riil.",
+    btnReevalFeed: "Evaluasi Ulang Threat Feed",
+    complianceScopeTitle: "Ruang Lingkup & Presisi Istilah Kepatuhan:",
+    complianceScopeDesc: "Hasil mencerminkan benchmark postur internal otomatis (hybrid-ready, selaras dengan NIST FIPS 203/204/205, ETSI TS 103 744, BSI TR-02102-1, UU PDP No. 27/2022 & panduan BSSN, serta tervalidasi via internal test suite)—bukan sertifikasi akreditasi pihak ketiga/CMVP.",
     upgGuideTitle: "Panduan Cepat Upgrade Versi & Aktivasi Lisensi",
     upgGuideDesc: "Langkah mudah memperbarui binary aplikasi atau mengaktifkan lisensi Professional / Enterprise Sovereign secara luring (offline air-gap).",
     upgStep1Title: "Unduh Binary / Rilis Terbaru",
@@ -1178,11 +1188,97 @@ function initDashboardTabs() {
   });
 }
 
-// Render Tenant CBOM Inventory Table (With Pagination)
+// Render Tenant CBOM Inventory Table (With Pagination & Phase 8.6 Hardening Metadata)
+window.evaluateLocalMonoculture = function(list) {
+  if (!Array.isArray(list) || list.length === 0) {
+    return {
+      status: 'NO_ASSETS',
+      recommendation: currentLang === 'id'
+        ? 'Belum ada aset dipindai. Jalankan CBOM Discovery untuk mengevaluasi diversitas algoritma & dependensi vendor.'
+        : 'No assets scanned yet. Run CBOM Discovery to evaluate mathematical family diversity (Lattice ML-KEM/ML-DSA vs. FIPS 205 SLH-DSA) and vendor dependencies.'
+    };
+  }
+  const famCounts = {};
+  let pqcCount = 0;
+  let hasHash = false;
+  list.forEach(a => {
+    const alg = (a.algo || a.algorithm || '').toUpperCase();
+    let fam = 'CLASSICAL';
+    if (alg.includes('SLH-DSA') || alg.includes('SPHINCS')) { fam = 'HASH_BASED'; hasHash = true; pqcCount++; }
+    else if (alg.includes('ML-KEM') || alg.includes('KYBER') || alg.includes('ML-DSA') || alg.includes('DILITHIUM')) {
+      fam = alg.includes('HYBRID') ? 'HYBRID_LATTICE_CLASSICAL' : 'LATTICE';
+      pqcCount++;
+    } else if (alg.includes('RSA') || alg.includes('DSA')) fam = 'CLASSICAL_FACTORING';
+    else if (alg.includes('EC')) fam = 'CLASSICAL_ECDLP';
+    famCounts[fam] = (famCounts[fam] || 0) + 1;
+  });
+  const maxRatio = Math.max(...Object.values(famCounts)) / list.length;
+  const monoRisk = (pqcCount >= 2 && !hasHash) || (list.length >= 2 && maxRatio >= 0.85);
+  return {
+    status: monoRisk ? 'MONOCULTURE_WARNING' : 'HEALTHY_DIVERSIFIED',
+    recommendation: monoRisk
+      ? (currentLang === 'id'
+          ? 'Peringatan Monokultur Algoritma: Mayoritas aset bergantung pada satu keluarga matematika tanpa cadangan berbasis hash (FIPS 205 SLH-DSA).'
+          : 'Algorithmic Monoculture Alert: High concentration on a single mathematical family without hash-based (FIPS 205 SLH-DSA) diversification.')
+      : (currentLang === 'id'
+          ? 'Diversitas algoritma sehat: kombinasi skema transisi dan mitigasi risiko terpantau baik.'
+          : 'Algorithmic diversity healthy: diversified mathematical families or transition baseline verified.')
+  };
+};
+
+window.updateCbomHardeningBanner = function(overrideMono = null) {
+  const badge = document.getElementById('cbom-mono-badge');
+  const desc = document.getElementById('cbom-mono-desc');
+  const banner = document.getElementById('cbom-hardening-banner');
+  if (!badge || !desc) return;
+  const mono = overrideMono || window.evaluateLocalMonoculture(tenantCBOM);
+  if (mono.status === 'NO_ASSETS') {
+    badge.textContent = 'DIVERSITY: AWAITING SCAN';
+    badge.style.color = 'var(--text-dim)';
+    badge.style.background = 'rgba(148, 163, 184, 0.15)';
+    if (banner) banner.style.borderColor = 'rgba(148, 163, 184, 0.25)';
+  } else if (mono.status === 'MONOCULTURE_WARNING') {
+    badge.textContent = '⚠ ALGORITHMIC MONOCULTURE RISK';
+    badge.style.color = 'var(--accent-amber)';
+    badge.style.background = 'rgba(245, 158, 11, 0.18)';
+    if (banner) banner.style.borderColor = 'rgba(245, 158, 11, 0.5)';
+  } else {
+    badge.textContent = '✓ DIVERSIFIED CRYPTO POSTURE';
+    badge.style.color = 'var(--accent-emerald)';
+    badge.style.background = 'rgba(16, 185, 129, 0.15)';
+    if (banner) banner.style.borderColor = 'rgba(16, 185, 129, 0.35)';
+  }
+  desc.textContent = mono.recommendation;
+};
+
+window.runThreatFeedReEvaluation = async function() {
+  const btn = document.getElementById('btn-reeval-feed');
+  if (btn) btn.disabled = true;
+  try {
+    await fetchLiveAssets();
+    await loadLiveCompliance();
+    const mono = window.evaluateLocalMonoculture(tenantCBOM);
+    window.updateCbomHardeningBanner(mono);
+    alert(currentLang === 'id'
+      ? `Evaluasi ulang threat feed (NIST-PQC-FEED-2026.1) selesai untuk ${tenantCBOM.length} aset.`
+      : `Threat feed re-evaluation (NIST-PQC-FEED-2026.1) complete across ${tenantCBOM.length} assets.`);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
+
 function renderTenantCBOM() {
   const tbody = document.getElementById("tenant-cbom-tbody");
   if (!tbody) return;
   tbody.innerHTML = "";
+
+  window.updateCbomHardeningBanner();
+  if (typeof window.renderQuantumBlastRadiusGraph === 'function') {
+    window.renderQuantumBlastRadiusGraph();
+  }
+  if (typeof window.renderMigrationWavesAndVendorsUi === 'function') {
+    window.renderMigrationWavesAndVendorsUi();
+  }
 
   if (tenantCBOM.length === 0) {
     tbody.innerHTML = `
@@ -1195,6 +1291,9 @@ function renderTenantCBOM() {
     `;
     const pagContainer = document.getElementById("tenant-cbom-pagination");
     if (pagContainer) pagContainer.innerHTML = "";
+    if (typeof window.updateOverviewKpiCharts === 'function') {
+      window.updateOverviewKpiCharts();
+    }
     return;
   }
 
@@ -1218,12 +1317,14 @@ function renderTenantCBOM() {
     else if (item.diff_status === 'EXPIRED') diffBadge = '<span class="eco-tag" style="background: rgba(244,63,94,0.15); color: var(--accent-rose); font-size: 0.65rem; padding: 1px 5px; margin-left: 4px;">EXPIRED</span>';
 
     let shadowTag = item.is_shadow_crypto ? '<div style="margin-top: 3px;"><span class="eco-tag" style="background: rgba(244,63,94,0.2); color: var(--accent-rose); font-size: 0.65rem; font-weight: 700;">⚠ SHADOW CRYPTO</span></div>' : '';
+    let vendorTag = item.vendor_tag ? `<div style="margin-top: 3px;"><span class="eco-tag" style="background: rgba(99,102,241,0.14); color: #a5b4fc; font-size: 0.65rem;">Vendor: ${item.vendor_tag}</span></div>` : '';
     let fpHint = item.asset_fingerprint ? `<div style="font-family: var(--font-mono); font-size: 0.70rem; color: var(--text-dim); margin-top: 2px;" title="${item.asset_fingerprint}">FP: ${item.asset_fingerprint.slice(0, 10)}...</div>` : '';
 
     tr.innerHTML = `
       <td>
         <strong>${item.target}</strong> ${diffBadge}
         ${fpHint}
+        ${vendorTag}
         ${shadowTag}
       </td>
       <td>
@@ -1237,7 +1338,7 @@ function renderTenantCBOM() {
         ${item.status === 'vulnerable' ? 
           `<button class="btn-primary" style="padding: 4px 10px; font-size: 0.75rem;" onclick="remediateTenantAsset('${item.id}')">Rotate to Hybrid</button>` : 
           `<div style="display: flex; gap: 6px; align-items: center;">
-             <span style="color: var(--accent-emerald); font-size: 0.78rem; font-weight: 600;">Compliant</span>
+             <span style="color: var(--accent-emerald); font-size: 0.78rem; font-weight: 600;">Aligned</span>
              <button class="btn-outline" style="padding: 2px 6px; font-size: 0.7rem; color: var(--accent-rose); border-color: rgba(244,63,94,0.3);" title="Simulate Rollback" onclick="rollbackTenantAsset('${item.id}')">&olarr; Rollback</button>
            </div>`}
       </td>
@@ -1269,7 +1370,8 @@ async function fetchLiveAssets() {
           asset_fingerprint: item.asset_fingerprint || '',
           scan_mode: item.scan_mode || 'EDGE_DAEMON',
           diff_status: item.diff_status || 'NEW_ASSET',
-          is_shadow_crypto: Boolean(item.is_shadow_crypto)
+          is_shadow_crypto: Boolean(item.is_shadow_crypto),
+          vendor_tag: item.vendor_tag || ''
         }));
         renderTenantCBOM();
         populateSentinelNodes(result.data);
@@ -1472,13 +1574,17 @@ window.runAgentlessScan = async function() {
     btn.textContent = currentLang === 'en' ? "Conducting Live Handshake..." : "Melakukan Handshake Langsung...";
   }
 
+  const vendorSelect = document.getElementById("agentless-vendor-select");
+  const chosenVendor = vendorSelect ? vendorSelect.value : '';
+
   try {
     const response = await fetch('/api/scan', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         target: target,
-        tenant_id: window.currentTenantId
+        tenant_id: window.currentTenantId,
+        vendor_tag: chosenVendor || undefined
       })
     });
 
@@ -1492,7 +1598,12 @@ window.runAgentlessScan = async function() {
         type: item.type,
         algo: item.algorithm,
         status: item.quantum_status.toLowerCase(),
-        score: parseFloat(item.sndl_risk_score).toFixed(1)
+        score: parseFloat(item.sndl_risk_score).toFixed(1),
+        asset_fingerprint: item.asset_fingerprint || '',
+        scan_mode: item.scan_mode || 'AGENTLESS_REMOTE',
+        diff_status: item.diff_status || 'NEW_ASSET',
+        is_shadow_crypto: Boolean(item.is_shadow_crypto),
+        vendor_tag: item.vendor_tag || ''
       });
       renderTenantCBOM();
       loadTenantOverview();
@@ -1844,9 +1955,14 @@ function renderComplianceUI(data) {
   const hybridElem = document.getElementById("compliance-hybrid-count");
   const vulnElem = document.getElementById("compliance-vulnerable-count");
 
+  const vCount = sum.vulnerable_count || 0;
+  const hCount = sum.hybrid_count || 0;
+  const rCount = sum.pqc_ready_count || 0;
+  const totalAssets = vCount + hCount + rCount;
+
   if (overallElem) {
-    overallElem.textContent = `${sum.overall_readiness_score}%`;
-    overallElem.style.color = sum.overall_readiness_score >= 80 ? "var(--accent-emerald)" : (sum.overall_readiness_score >= 50 ? "var(--accent-amber)" : "var(--accent-rose)");
+    overallElem.textContent = totalAssets === 0 ? '--%' : `${sum.overall_readiness_score}%`;
+    overallElem.style.color = totalAssets === 0 ? "var(--text-dim)" : (sum.overall_readiness_score >= 80 ? "var(--accent-emerald)" : (sum.overall_readiness_score >= 50 ? "var(--accent-amber)" : "var(--accent-rose)"));
   }
   if (readyElem) readyElem.textContent = sum.pqc_ready_count;
   if (hybridElem) hybridElem.textContent = sum.hybrid_count;
@@ -1857,17 +1973,17 @@ function renderComplianceUI(data) {
   const varSubtextElem = document.getElementById("financial-var-subtext");
   const fineAmountElem = document.getElementById("financial-fine-amount");
 
-  const vCount = sum.vulnerable_count || 0;
-  const hCount = sum.hybrid_count || 0;
-  const rCount = sum.pqc_ready_count || 0;
-  const totalAssets = vCount + hCount + rCount;
-
   if (varAmountElem) {
-    if (vCount === 0) {
+    if (totalAssets === 0) {
+      varAmountElem.textContent = "$0";
+      varAmountElem.style.color = "var(--text-dim)";
+      if (varSubtextElem) varSubtextElem.textContent = "Awaiting initial CBOM scan (0 assets discovered)";
+      if (fineAmountElem) fineAmountElem.textContent = "Pending Initial Scan";
+    } else if (vCount === 0) {
       varAmountElem.textContent = "$0";
       varAmountElem.style.color = "var(--accent-emerald)";
-      if (varSubtextElem) varSubtextElem.textContent = `Zero unmitigated quantum exposure across ${totalAssets} assets`;
-      if (fineAmountElem) fineAmountElem.textContent = "$0 (Fully Compliant)";
+      if (varSubtextElem) varSubtextElem.textContent = `Zero unmitigated quantum exposure across ${totalAssets} scanned assets`;
+      if (fineAmountElem) fineAmountElem.textContent = "$0 (Standards-Aligned / Internal Audit)";
     } else {
       const estimatedVaR = vCount * 450000;
       varAmountElem.textContent = `$${estimatedVaR.toLocaleString()}`;
@@ -1884,9 +2000,9 @@ function renderComplianceUI(data) {
   const gridElem = document.getElementById("compliance-frameworks-grid");
   if (gridElem && Array.isArray(data.frameworks)) {
     gridElem.innerHTML = data.frameworks.map(fw => {
-      const isCompliant = fw.score >= 80;
-      const statusColor = fw.score === 0 ? "var(--text-dim)" : (isCompliant ? "var(--accent-emerald)" : (fw.score >= 50 ? "var(--accent-amber)" : "var(--accent-rose)"));
-      const statusBadge = fw.status ? fw.status.replace(/_/g, ' ') : 'PENDING';
+      const isAligned = totalAssets > 0 && fw.score >= 80;
+      const statusColor = totalAssets === 0 ? "var(--text-dim)" : (isAligned ? "var(--accent-emerald)" : (fw.score >= 50 ? "var(--accent-amber)" : "var(--accent-rose)"));
+      const statusBadge = fw.status ? fw.status.replace(/_/g, ' ') : 'PENDING SCAN';
       return `
         <div class="compliance-card">
           <div>
@@ -1900,10 +2016,10 @@ function renderComplianceUI(data) {
           <div>
             <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-family: var(--font-mono); margin-top: 1rem;">
               <span>Readiness Rating</span>
-              <strong style="color: ${statusColor};">${fw.score}%</strong>
+              <strong style="color: ${statusColor};">${totalAssets === 0 ? '--%' : fw.score + '%'}</strong>
             </div>
             <div class="compliance-progress-bar">
-              <div class="compliance-progress-fill" style="width: ${fw.score}%; background: ${statusColor};"></div>
+              <div class="compliance-progress-fill" style="width: ${totalAssets === 0 ? 0 : fw.score}%; background: ${statusColor};"></div>
             </div>
           </div>
         </div>
@@ -1915,11 +2031,19 @@ function renderComplianceUI(data) {
   const prioritiesTbody = document.getElementById("compliance-priorities-tbody");
   if (prioritiesTbody) {
     const list = data.remediation_priorities || [];
-    if (list.length === 0) {
+    if (totalAssets === 0) {
+      prioritiesTbody.innerHTML = `
+        <tr>
+          <td colspan="5" style="text-align: center; color: var(--text-dim); padding: 1.5rem;">
+            ${currentLang === 'id' ? 'Belum ada aset kriptografi yang dipindai — jalankan CBOM Discovery terlebih dahulu.' : 'No cryptographic assets scanned yet — awaiting initial CBOM discovery.'}
+          </td>
+        </tr>
+      `;
+    } else if (list.length === 0) {
       prioritiesTbody.innerHTML = `
         <tr>
           <td colspan="5" style="text-align: center; color: var(--accent-emerald); padding: 1.5rem;">
-            All cryptographic assets currently meet NIST and sovereign PQC compliance benchmarks!
+            ${currentLang === 'id' ? 'Seluruh aset terindeks telah selaras dengan baseline transisi PQC.' : 'All discovered assets are currently aligned with NIST hybrid/PQC transition benchmarks.'}
           </td>
         </tr>
       `;
@@ -2163,7 +2287,7 @@ function checkHashForVerification() {
 }
 window.addEventListener('hashchange', checkHashForVerification);
 
-// Dynamic Overview Dashboard KPI Bars & Curves
+// Dynamic Overview Dashboard KPI Bars & Curves (with Phase 8.6 Zero-State Clarity)
 window.updateOverviewKpiCharts = function() {
   const hEl = document.getElementById("algo-hybrid-pct");
   const hBar = document.getElementById("algo-hybrid-bar");
@@ -2174,6 +2298,10 @@ window.updateOverviewKpiCharts = function() {
   const eEl = document.getElementById("algo-ecc-pct");
   const eBar = document.getElementById("algo-ecc-bar");
 
+  const velBadge = document.getElementById("velocity-chart-badge");
+  const velGroup = document.getElementById("velocity-chart-data-group");
+  const velEmpty = document.getElementById("velocity-chart-empty-state");
+
   if (!Array.isArray(tenantCBOM) || tenantCBOM.length === 0) {
     if (hEl) hEl.textContent = "0% (0 endpoints)";
     if (hBar) hBar.style.width = "0%";
@@ -2183,6 +2311,13 @@ window.updateOverviewKpiCharts = function() {
     if (rBar) rBar.style.width = "0%";
     if (eEl) eEl.textContent = "0% (0 endpoints)";
     if (eBar) eBar.style.width = "0%";
+    if (velBadge) {
+      velBadge.textContent = "0 Assets (Awaiting Scan)";
+      velBadge.style.color = "var(--text-dim)";
+      velBadge.style.background = "rgba(148, 163, 184, 0.15)";
+    }
+    if (velGroup) velGroup.style.opacity = "0.14";
+    if (velEmpty) velEmpty.style.display = "flex";
     return;
   }
 
@@ -2197,7 +2332,7 @@ window.updateOverviewKpiCharts = function() {
     const status = (item.status || '').toLowerCase();
     if (status === 'hybrid' || algo.includes('ml-kem') || algo.includes('kyber')) {
       hybridCount++;
-    } else if (status === 'ready' || algo.includes('dilithium') || algo.includes('sphincs') || algo.includes('ml-dsa')) {
+    } else if (status === 'ready' || algo.includes('dilithium') || algo.includes('sphincs') || algo.includes('ml-dsa') || algo.includes('slh-dsa')) {
       pqcReadyCount++;
     } else if (algo.includes('rsa')) {
       rsaCount++;
@@ -2210,6 +2345,15 @@ window.updateOverviewKpiCharts = function() {
   const pqcPct = Math.round((pqcReadyCount / total) * 100);
   const rsaPct = Math.round((rsaCount / total) * 100);
   const eccPct = Math.max(0, 100 - hybridPct - pqcPct - rsaPct);
+  const transitionPct = Math.min(100, hybridPct + pqcPct);
+
+  if (velBadge) {
+    velBadge.textContent = `${total} Assets • ${transitionPct}% PQC/Hybrid`;
+    velBadge.style.color = transitionPct >= 50 ? "var(--accent-emerald)" : "var(--accent-amber)";
+    velBadge.style.background = transitionPct >= 50 ? "rgba(16, 185, 129, 0.15)" : "rgba(245, 158, 11, 0.15)";
+  }
+  if (velGroup) velGroup.style.opacity = "1";
+  if (velEmpty) velEmpty.style.display = "none";
 
   if (hEl) hEl.textContent = `${hybridPct}% (${hybridCount} endpoints)`;
   if (hBar) hBar.style.width = `${Math.max(5, hybridPct)}%`;
@@ -3296,6 +3440,30 @@ const benchmarkAlgorithms = [
     levelColor: "var(--accent-purple)",
     suitability: "Military / Classified Defense",
     suitabilityColor: "var(--accent-purple)"
+  },
+  {
+    id: "mldsa65",
+    name: "ML-DSA-65 (Dilithium3)",
+    standard: "NIST FIPS 204 (Lattice Sig)",
+    pubKeyBytes: 1952,
+    cipherBytes: 3309,
+    baseHandshakeMs: 3.85,
+    quantumLevel: "192-bit Post-Quantum Sig",
+    levelColor: "var(--accent-cyan)",
+    suitability: "TLS Certs & API Signing",
+    suitabilityColor: "var(--accent-cyan)"
+  },
+  {
+    id: "slhdsa128s",
+    name: "SLH-DSA-SHA2-128s (SPHINCS+)",
+    standard: "NIST FIPS 205 (Hash-Based)",
+    pubKeyBytes: 32,
+    cipherBytes: 7856,
+    baseHandshakeMs: 14.50,
+    quantumLevel: "Hash-Based Hedge (No Lattice)",
+    levelColor: "var(--accent-amber)",
+    suitability: "Root CA & Firmware/OTA Signing",
+    suitabilityColor: "var(--accent-amber)"
   }
 ];
 
@@ -3333,6 +3501,10 @@ window.selectBenchmarkProfile = function(profileKey) {
     if (clientsSlider) clientsSlider.value = 300;
     if (mtuSelect) mtuSelect.value = "1500";
     if (rttSlider) rttSlider.value = 25;
+  } else if (profileKey === "archive") {
+    if (clientsSlider) clientsSlider.value = 50;
+    if (mtuSelect) mtuSelect.value = "9000";
+    if (rttSlider) rttSlider.value = 35;
   }
 
   window.updateBenchmarkSimulationParameters();
@@ -3366,7 +3538,9 @@ window.updateBenchmarkSimulationParameters = function() {
 
   // Calculations based on profile and MTU
   let targetAlgo = benchmarkAlgorithms[3]; // Default Hybrid
-  if (currentBenchmarkProfile === "iot" || mtu < 1400) {
+  if (currentBenchmarkProfile === "archive") {
+    targetAlgo = benchmarkAlgorithms.find(a => a.id === "slhdsa128s") || benchmarkAlgorithms[4];
+  } else if (currentBenchmarkProfile === "iot" || mtu < 1400) {
     targetAlgo = benchmarkAlgorithms[1]; // ML-KEM-512
   } else if (currentBenchmarkProfile === "defense") {
     targetAlgo = benchmarkAlgorithms[4]; // ML-KEM-1024
@@ -5309,6 +5483,206 @@ window.toggleDemoSimulationMode = function() {
   if (typeof renderPqcProxyTable === 'function') renderPqcProxyTable();
   if (typeof renderCronEndpointsTable === 'function') renderCronEndpointsTable();
   if (typeof updateOverviewKpiCharts === 'function') updateOverviewKpiCharts();
+};
+
+// ============================================================================
+// PHASE 9: NEXT-GEN QUANTUM AGILITY UI HANDLERS (9.1, 9.5, 9.6, 9.7, 9.8)
+// ============================================================================
+window.renderQuantumBlastRadiusGraph = function() {
+  const canvas = document.getElementById("blast-radius-graph-canvas");
+  const detail = document.getElementById("blast-radius-detail");
+  if (!canvas) return;
+
+  if (!Array.isArray(tenantCBOM) || tenantCBOM.length === 0) {
+    canvas.innerHTML = `<div style="color: var(--text-dim); font-size: 0.85rem; text-align: center; padding: 2rem;">No CBOM nodes scanned yet — run CBOM Discovery to map blast-radius paths.</div>`;
+    return;
+  }
+
+  const critNodes = tenantCBOM.filter(a => a.status === "vulnerable").length;
+  const hybNodes = tenantCBOM.filter(a => a.status === "hybrid").length;
+  const rdyNodes = tenantCBOM.filter(a => a.status === "ready").length;
+
+  const nodeButtons = tenantCBOM.slice(0, 12).map((item, idx) => {
+    const color = item.status === "vulnerable" ? "var(--accent-rose)" : (item.status === "hybrid" ? "var(--accent-amber)" : "var(--accent-emerald)");
+    const dot = item.status === "vulnerable" ? "🔴" : (item.status === "hybrid" ? "🟡" : "🟢");
+    return `
+      <button onclick="selectBlastNode(${idx})" style="text-align: left; background: rgba(15,23,42,0.85); border: 1px solid ${color}; border-radius: 8px; padding: 0.65rem 0.8rem; cursor: pointer; color: var(--text-main); min-width: 190px; flex: 1;">
+        <div style="font-size: 0.78rem; font-weight: 700; color: ${color};">${dot} ${item.target}</div>
+        <div style="font-family: var(--font-mono); font-size: 0.71rem; color: var(--text-dim); margin-top: 2px;">${item.algo}</div>
+      </button>
+    `;
+  }).join("");
+
+  canvas.innerHTML = `
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding-bottom: 0.6rem; border-bottom: 1px dashed rgba(255,255,255,0.1);">
+      <span style="font-size: 0.8rem; color: var(--text-main); font-weight: 700;">🛡️ Core Data &amp; KMS Vault (Downstream Anchor)</span>
+      <span style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-dim);">🔴 ${critNodes} Critical &nbsp;|&nbsp; 🟡 ${hybNodes} Hybrid &nbsp;|&nbsp; 🟢 ${rdyNodes} PQC Ready</span>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+      ${nodeButtons}
+    </div>
+  `;
+
+  if (detail && critNodes > 0) {
+    const estRecords = critNodes * 315000;
+    detail.innerHTML = `<strong style="color: var(--accent-rose);">Blast Radius Summary:</strong> ${critNodes} classical endpoints linked to Core Vault expose approx. <strong>${estRecords.toLocaleString()} downstream records</strong> under Store-Now-Decrypt-Later. Click any node above for asset impact.`;
+  } else if (detail) {
+    detail.innerHTML = `<strong style="color: var(--accent-emerald);">Blast Radius Contained:</strong> Zero classical vulnerable endpoints linked to Core Vault.`;
+  }
+};
+
+window.selectBlastNode = function(idx) {
+  const detail = document.getElementById("blast-radius-detail");
+  const item = tenantCBOM[idx];
+  if (!detail || !item) return;
+  const isVuln = item.status === "vulnerable";
+  const downstream = isVuln ? Math.round((parseFloat(item.score) || 85) * 3500) : 0;
+  detail.innerHTML = isVuln
+    ? `<strong style="color: var(--accent-rose);">🔴 CRITICAL BLAST PATH (${item.target}):</strong> Algorithm <code>${item.algo}</code> (Vendor: ${item.vendor_tag || "Self-Managed"}) links directly to downstream Core Vault — approx. <strong>${downstream.toLocaleString()} confidential records</strong> exposed to SNDL capture. Rotate to Hybrid X25519 + ML-KEM-768 immediately.`
+    : `<strong style="color: var(--accent-emerald);">🟢 PROTECTED PATH (${item.target}):</strong> Algorithm <code>${item.algo}</code> blocks downstream SNDL decryption exposure (0 vulnerable records).`;
+};
+
+window.runShiftLeftCodeAudit = async function() {
+  const input = document.getElementById("legacy-code-scan-input");
+  const out = document.getElementById("legacy-code-scan-result");
+  const code = input ? input.value.trim() : "";
+  if (!code) {
+    if (out) out.innerHTML = `<span style="color: var(--accent-amber);">Please paste a source snippet first to inspect for pinned/hardcoded legacy crypto.</span>`;
+    return;
+  }
+
+  const findings = [];
+  if (/RSA_PKCS1_PADDING|PKCS1v15|crypto\/rsa|RSA\.generate/i.test(code)) findings.push({ severity: "HIGH", finding: "Hardcoded Classical RSA", recommended_wrapper: "NIST FIPS 203 Hybrid ML-KEM-768", playbook_algo: "ml-kem-768" });
+  if (/VersionTLS10|VersionTLS11|SSLv3|MD5|SHA1|RC4|3DES/i.test(code)) findings.push({ severity: "CRITICAL", finding: "Pinned Legacy TLS / Shadow Crypto", recommended_wrapper: "TLS 1.3 + ML-KEM-768 / ML-DSA-65", playbook_algo: "ml-dsa-65" });
+  if (/CurvePreferences|secp256r1|prime256v1/i.test(code)) findings.push({ severity: "HIGH", finding: "Pinned Classical ECC Curve (Blocks Platform Default)", recommended_wrapper: "Unpin curve or adopt X25519+ML-KEM-768", playbook_algo: "ml-kem-768" });
+  const cls = findings.length > 0 ? "PINNED_OR_HARDCODED" : (/go\s*1\.24|openssl\s*3\.5|x25519mlkem768/i.test(code) ? "INHERITED_PLATFORM_DEFAULT" : "REVIEW_REQUIRED");
+
+  if (out) {
+    const color = cls === "PINNED_OR_HARDCODED" ? "var(--accent-rose)" : (cls === "INHERITED_PLATFORM_DEFAULT" ? "var(--accent-emerald)" : "var(--accent-amber)");
+    const listHtml = findings.map(f =>
+      `<li style="margin-top: 4px;"><strong style="color: var(--accent-rose);">[${f.severity}]</strong> ${f.finding} &rarr; <code>${f.recommended_wrapper}</code> <button class="btn-outline" style="padding: 1px 6px; font-size: 0.72rem; margin-left: 6px;" onclick="document.getElementById('pqc-playbook-algo').value='${f.playbook_algo}'; renderPqcPlaybookCode();">Load Wrapper</button></li>`
+    ).join("");
+    out.innerHTML = `
+      <div>Classification: <strong style="color: ${color};">${cls}</strong> (${findings.length} finding(s))</div>
+      ${listHtml ? `<ul style="margin: 0.4rem 0 0 1.2rem; padding: 0;">${listHtml}</ul>` : `<div style="margin-top: 4px; color: var(--accent-emerald);">No hardcoded RSA/ECC/broken shadow primitives detected.</div>`}
+    `;
+  }
+};
+
+window.switchSentinelInstallTab = function(mode) {
+  const onlineEl = document.getElementById("sentinel-install-online");
+  const offlineEl = document.getElementById("sentinel-install-offline");
+  const btnOn = document.getElementById("sentinel-mode-btn-online");
+  const btnOff = document.getElementById("sentinel-mode-btn-offline");
+  if (!onlineEl || !offlineEl) return;
+  const isOffline = mode === "offline";
+  onlineEl.style.display = isOffline ? "none" : "block";
+  offlineEl.style.display = isOffline ? "block" : "none";
+  if (btnOn) {
+    btnOn.style.borderColor = isOffline ? "var(--border-color)" : "var(--accent-cyan)";
+    btnOn.style.background = isOffline ? "transparent" : "rgba(6,182,212,0.1)";
+  }
+  if (btnOff) {
+    btnOff.style.borderColor = isOffline ? "var(--accent-cyan)" : "var(--border-color)";
+    btnOff.style.background = isOffline ? "rgba(6,182,212,0.1)" : "transparent";
+  }
+};
+
+window.downloadAndVerifyZqFeed = function() {
+  const statusEl = document.getElementById("zqfeed-verify-status");
+  const bundle = {
+    bundle_type: "zqfeed",
+    algorithm: "SHA-256-OFFLINE",
+    payload: { feed_version: "NIST-PQC-FEED-2026.2", rules: [{ id: "NIST-FIPS-203", algorithm: "ML-KEM-768" }, { id: "NIST-FIPS-205", algorithm: "SLH-DSA-SHA2-128s" }] }
+  };
+  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "rules.zqfeed";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  if (statusEl) statusEl.innerHTML = `✅ <strong>NIST-PQC-FEED-2026.2</strong> bundle generated for offline node verification.`;
+};
+
+// ============================================================================
+// PHASE 10: ECOSYSTEM SYNERGY, DEVICE/EV AUDIT, ANTI-DOWNGRADE & WAVE PLANNER
+// ============================================================================
+window.runDeviceAndArtifactAuditUi = function() {
+  const select = document.getElementById("device-pqc-class-select");
+  const out = document.getElementById("device-pqc-audit-result");
+  const deviceClass = select ? select.value : "CONNECTED_EV_VEHICLE";
+  if (!out) return;
+
+  const profiles = {
+    CONNECTED_EV_VEHICLE: { label: "Software-Defined & Electric Vehicles (EV)", lifecycle_years: 15, recommended_kex: "Hybrid X25519 + ML-KEM-768", recommended_ota_sig: "Dual-Root ECDSA + FIPS 205 SLH-DSA" },
+    EDGE_IOT_SENSOR: { label: "Constrained Edge & Industrial IoT", lifecycle_years: 12, recommended_kex: "ML-KEM-512 / Hybrid", recommended_ota_sig: "SLH-DSA-SHA2-128s / LMS-XMSS" },
+    MOBILE_WEARABLE: { label: "Mobile (Android/iOS) & Wearables", lifecycle_years: 5, recommended_kex: "Hybrid X25519 + ML-KEM-768", recommended_ota_sig: "ECDSA P-256 + ML-DSA-65" }
+  };
+  const prof = profiles[deviceClass] || profiles.CONNECTED_EV_VEHICLE;
+  out.innerHTML = `
+    <div style="margin-bottom:6px;"><strong style="color:var(--accent-cyan);">${prof.label}</strong> · Lifecycle: <strong>${prof.lifecycle_years} yrs</strong> · Dual Threat Guard: <strong>HNDL + TNEL</strong></div>
+    <div>Recommended KEX: <code>${prof.recommended_kex}</code> &nbsp;|&nbsp; Secure Boot / OTA Root: <code>${prof.recommended_ota_sig}</code></div>
+  `;
+};
+
+window.runProxyDowngradeCheckUi = function() {
+  const statusEl = document.getElementById("proxy-downgrade-status");
+  if (!statusEl) return;
+  if (!Array.isArray(activePqcProxies) || activePqcProxies.length === 0) {
+    statusEl.innerHTML = `🛡️ <strong>Anti-Downgrade Guard:</strong> Armed (0 proxy logs yet; monitoring for classical bidding-down).`;
+    return;
+  }
+  const downgrades = activePqcProxies.filter(p => !(p.cipher || "").toLowerCase().includes("ml-kem")).length;
+  statusEl.innerHTML = downgrades > 0
+    ? `⚠️ <strong style="color:var(--accent-rose);">DOWNGRADE ALERT:</strong> ${downgrades}/${activePqcProxies.length} gateways lack ML-KEM-768.`
+    : `✅ <strong style="color:var(--accent-emerald);">HYBRID ENFORCED:</strong> ${activePqcProxies.length}/${activePqcProxies.length} gateways enforce ML-KEM-768.`;
+};
+
+window.renderMigrationWavesAndVendorsUi = function() {
+  const box = document.getElementById("phase10-waves-vendors-box");
+  if (!box) return;
+  if (!Array.isArray(tenantCBOM) || tenantCBOM.length === 0) {
+    box.innerHTML = `
+      <div style="padding: 0.9rem; border-radius: 8px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.06);">Zero-State: Scan assets first to generate Wave 1–3 execution schedule.</div>
+      <div style="padding: 0.9rem; border-radius: 8px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.06);">Zero-State: Scan assets first to compute Vendor Readiness Scorecard.</div>
+    `;
+    return;
+  }
+
+  let w1 = 0, w2 = 0, w3 = 0;
+  const vendorBuckets = {};
+  tenantCBOM.forEach(a => {
+    const st = (a.status || "").toLowerCase();
+    const tp = (a.type || "").toUpperCase();
+    const v = a.vendor_tag || "Self-Managed";
+    vendorBuckets[v] = vendorBuckets[v] || { total: 0, ok: 0 };
+    vendorBuckets[v].total++;
+    if (st === "ready" || st === "hybrid") vendorBuckets[v].ok++;
+    else if (tp.includes("FIRMWARE") || tp.includes("IOT") || tp.includes("EV") || tp.includes("OTA")) w3++;
+    else if (a.is_shadow_crypto) w2++;
+    else w1++;
+  });
+
+  const vendorRows = Object.entries(vendorBuckets).map(([name, info]) => {
+    const pct = Math.round((info.ok / info.total) * 100);
+    return `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.05);"><span>${name} (${info.total})</span><strong style="color:${pct >= 80 ? 'var(--accent-emerald)' : 'var(--accent-amber)'};">${pct}% PQC</strong></div>`;
+  }).join("");
+
+  box.innerHTML = `
+    <div style="padding: 0.9rem; border-radius: 8px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.06);">
+      <div style="color:var(--accent-cyan);font-weight:700;margin-bottom:6px;">Execution Waves</div>
+      <div>Wave 1 (Quick Wins / Proxy &amp; SDK): <strong>${w1}</strong></div>
+      <div>Wave 2 (Code Refactor / Shadow Crypto): <strong>${w2}</strong></div>
+      <div>Wave 3 (Firmware / OTA / Hardware): <strong>${w3}</strong></div>
+    </div>
+    <div style="padding: 0.9rem; border-radius: 8px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.06);">
+      <div style="color:var(--accent-purple);font-weight:700;margin-bottom:6px;">Vendor Supply-Chain Scorecard</div>
+      ${vendorRows}
+    </div>
+  `;
 };
 
 

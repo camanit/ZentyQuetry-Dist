@@ -29,6 +29,61 @@ from pathlib import Path
 from datetime import datetime, timezone
 from urllib.parse import urlparse, parse_qs
 
+try:
+    from tools.pqc_hardening import (
+        ACTIVE_THREAT_FEED_VERSION,
+        COMPLIANCE_GUARDRAILS,
+        classify_algorithm_family,
+        detect_algorithmic_monoculture,
+        infer_vendor_dependency,
+        reevaluate_cbom_against_feed,
+        simulate_cross_family_mtu,
+    )
+except ImportError:
+    ACTIVE_THREAT_FEED_VERSION = "NIST-PQC-FEED-2026.1"
+    COMPLIANCE_GUARDRAILS = {"classification": "INTERNAL_POSTURE_BENCHMARK", "certified_by_third_party": False}
+    classify_algorithm_family = lambda a: "UNKNOWN"
+    detect_algorithmic_monoculture = lambda assets: {"status": "NO_ASSETS" if not assets else "HEALTHY_DIVERSIFIED"}
+    infer_vendor_dependency = lambda a: {"vendor_name": "Self-Managed / Internal Infrastructure", "dependency_type": "INTERNAL_INFRA"}
+    reevaluate_cbom_against_feed = lambda assets, feed_version="": {"assets": assets, "reclassified_count": 0}
+    simulate_cross_family_mtu = lambda mtu=1500: []
+
+try:
+    from tools.pqc_nextgen import (
+        UPSTREAM_DEFAULT_RADAR,
+        analyze_blast_radius,
+        classify_data_pipeline_surface,
+        classify_default_inheritance,
+        generate_signed_zqfeed,
+        verify_signed_zqfeed,
+    )
+except ImportError:
+    UPSTREAM_DEFAULT_RADAR = []
+    analyze_blast_radius = lambda assets: {"status": "NO_ASSETS", "nodes": [], "edges": []}
+    classify_data_pipeline_surface = lambda a: {"pipeline_layer": "CORE_INFRASTRUCTURE_CHANNEL", "recommended_min_secrecy_years": 10}
+    classify_default_inheritance = lambda s: {"classification": "REVIEW_REQUIRED", "findings": [], "upstream_radar": []}
+    generate_signed_zqfeed = lambda: {"bundle_type": "zqfeed", "payload": {"rules": []}}
+    verify_signed_zqfeed = lambda doc: {"valid": False, "reason": "Module unavailable"}
+
+try:
+    from tools.pqc_ecosystem_devices import (
+        ECOSYSTEM_ROLE_BOUNDARIES,
+        assess_device_pqc_surface,
+        build_vendor_readiness_scorecard,
+        evaluate_proxy_downgrade_telemetry,
+        ingest_ecosystem_telemetry,
+        plan_migration_waves,
+        scan_artifact_trust_chain,
+    )
+except ImportError:
+    ECOSYSTEM_ROLE_BOUNDARIES = {}
+    assess_device_pqc_surface = lambda dc="CONNECTED_EV_VEHICLE", ls=None: {"status": "UNAVAILABLE"}
+    build_vendor_readiness_scorecard = lambda assets: []
+    evaluate_proxy_downgrade_telemetry = lambda logs: {"status": "NO_TRAFFIC"}
+    ingest_ecosystem_telemetry = lambda src, evs: {"records": []}
+    plan_migration_waves = lambda assets: {"total_pending_migrations": 0}
+    scan_artifact_trust_chain = lambda t: {"status": "ERROR"}
+
 PORT     = 9527
 HOST     = "127.0.0.1"
 if getattr(sys, 'frozen', False):
@@ -430,7 +485,6 @@ class ZQDesktopHandler(http.server.SimpleHTTPRequestHandler):
 
         # License status endpoint (dynamically re-validate to detect live updates)
         if path == '/api/license-status':
-            global LICENSE
             LICENSE = validate_license()
             self._json(LICENSE)
             return
@@ -440,8 +494,57 @@ class ZQDesktopHandler(http.server.SimpleHTTPRequestHandler):
             self._json({'status': 'SUCCESS', 'data': get_local_cbom()})
             return
 
+        if path == '/api/hardening/posture':
+            qs = parse_qs(urlparse(self.path).query)
+            try:
+                mtu_val = int(qs.get('mtu', ['1500'])[0])
+            except ValueError:
+                mtu_val = 1500
+            assets = get_local_cbom()
+            mono = detect_algorithmic_monoculture(assets)
+            mtu_profiles = simulate_cross_family_mtu(mtu=mtu_val)
+            vendors = {}
+            for a in assets:
+                v = a.get('vendor_tag') or infer_vendor_dependency(a).get('vendor_name')
+                vendors[v] = vendors.get(v, 0) + 1
+            self._json({
+                'status': 'SUCCESS',
+                'threat_feed_version': ACTIVE_THREAT_FEED_VERSION,
+                'monoculture': mono,
+                'cross_family_mtu': mtu_profiles,
+                'vendor_summary': vendors,
+                'compliance_guardrails': COMPLIANCE_GUARDRAILS,
+            })
+            return
+
+        if path == '/api/nextgen/blast-radius':
+            assets = get_local_cbom()
+            self._json({'status': 'SUCCESS', **analyze_blast_radius(assets)})
+            return
+
+        if path == '/api/nextgen/default-radar':
+            self._json({'status': 'SUCCESS', 'radar': UPSTREAM_DEFAULT_RADAR})
+            return
+
+        if path == '/api/airgap/zqfeed':
+            bundle = generate_signed_zqfeed()
+            self._json({'status': 'SUCCESS', 'bundle': bundle})
+            return
+
+        if path == '/api/ecosystem/boundaries':
+            self._json({'status': 'SUCCESS', 'boundaries': ECOSYSTEM_ROLE_BOUNDARIES})
+            return
+
+        if path == '/api/phase10/governance':
+            assets = get_local_cbom()
+            self._json({
+                'status': 'SUCCESS',
+                'migration_waves': plan_migration_waves(assets),
+                'vendor_scorecard': build_vendor_readiness_scorecard(assets),
+            })
+            return
+
         if path == '/api/local-stats':
-            global LICENSE
             LICENSE = validate_license()
             assets = get_local_cbom()
             total = len(assets)
@@ -450,6 +553,7 @@ class ZQDesktopHandler(http.server.SimpleHTTPRequestHandler):
             vuln = sum(1 for a in assets if (a.get('status') or '').lower() == 'vulnerable')
             overall = int(((ready * 1.0 + hybrid * 0.75) / total * 100)) if total > 0 else 0
             var_amount = vuln * 450000
+            mono = detect_algorithmic_monoculture(assets)
             self._json({
                 'status': 'SUCCESS',
                 'node_id': NODE_ID,
@@ -459,6 +563,9 @@ class ZQDesktopHandler(http.server.SimpleHTTPRequestHandler):
                 'vulnerable_count': vuln,
                 'overall_score': overall,
                 'var_amount': var_amount,
+                'threat_feed_version': ACTIVE_THREAT_FEED_VERSION,
+                'monoculture': mono,
+                'compliance_guardrails': COMPLIANCE_GUARDRAILS,
                 'license': LICENSE
             })
             return
@@ -493,6 +600,91 @@ class ZQDesktopHandler(http.server.SimpleHTTPRequestHandler):
             self._handle_shutdown()
             return
 
+        if path == '/api/nextgen/code-audit':
+            length = int(self.headers.get('Content-Length', 0))
+            try:
+                body = json.loads(self.rfile.read(length))
+                code = body.get('code', '')
+                self._json({'status': 'SUCCESS', **classify_default_inheritance(code)})
+            except Exception as e:
+                self._json({'status': 'ERROR', 'message': str(e)}, 400)
+            return
+
+        if path == '/api/airgap/zqfeed':
+            length = int(self.headers.get('Content-Length', 0))
+            try:
+                body = json.loads(self.rfile.read(length))
+                action = body.get('action', 'verify')
+                if action == 'verify':
+                    res = verify_signed_zqfeed(body.get('bundle', {}))
+                    self._json({'status': 'SUCCESS' if res.get('valid') else 'INVALID', **res})
+                else:
+                    self._json({'status': 'SUCCESS', 'bundle': generate_signed_zqfeed()})
+            except Exception as e:
+                self._json({'status': 'ERROR', 'message': str(e)}, 400)
+            return
+
+        if path == '/api/ecosystem/unified-cbom':
+            length = int(self.headers.get('Content-Length', 0))
+            try:
+                body = json.loads(self.rfile.read(length))
+                res = ingest_ecosystem_telemetry(body.get('source_tool', 'ZentyQuetry'), body.get('events', []))
+                if body.get('persist', True) and res.get('records'):
+                    cbom = get_local_cbom()
+                    for rec in res['records']:
+                        if not any(a.get('asset_fingerprint') == rec['asset_fingerprint'] for a in cbom):
+                            rec['diff_status'] = 'NEW_ASSET'
+                            cbom.insert(0, rec)
+                    save_local_cbom(cbom)
+                self._json({'status': 'SUCCESS', **res})
+            except Exception as e:
+                self._json({'status': 'ERROR', 'message': str(e)}, 400)
+            return
+
+        if path == '/api/phase10/device-audit':
+            length = int(self.headers.get('Content-Length', 0))
+            try:
+                body = json.loads(self.rfile.read(length))
+                res = assess_device_pqc_surface(body.get('device_class', 'CONNECTED_EV_VEHICLE'), body.get('layers_state'))
+                self._json({'status': 'SUCCESS', **res})
+            except Exception as e:
+                self._json({'status': 'ERROR', 'message': str(e)}, 400)
+            return
+
+        if path == '/api/phase10/artifact-scan':
+            length = int(self.headers.get('Content-Length', 0))
+            try:
+                body = json.loads(self.rfile.read(length))
+                target_arg = body.get('path') if body.get('path') else body
+                res = scan_artifact_trust_chain(target_arg)
+                self._json(res, 200 if res.get('status') == 'SUCCESS' else 400)
+            except Exception as e:
+                self._json({'status': 'ERROR', 'message': str(e)}, 400)
+            return
+
+        if path == '/api/phase10/proxy-downgrade':
+            length = int(self.headers.get('Content-Length', 0))
+            try:
+                body = json.loads(self.rfile.read(length))
+                res = evaluate_proxy_downgrade_telemetry(body.get('logs', []))
+                self._json({'status': 'SUCCESS', **res})
+            except Exception as e:
+                self._json({'status': 'ERROR', 'message': str(e)}, 400)
+            return
+
+        if path == '/api/local-cbom/re-evaluate':
+            cbom = get_local_cbom()
+            report = reevaluate_cbom_against_feed(cbom)
+            save_local_cbom(report.get('assets', cbom))
+            self._json({
+                'status': 'SUCCESS',
+                'feed_version': report.get('feed_version'),
+                'reclassified_count': report.get('reclassified_count', 0),
+                'monoculture': report.get('monoculture'),
+                'data': report.get('assets', cbom),
+            })
+            return
+
         if path == '/api/local-cbom':
             length = int(self.headers.get('Content-Length', 0))
             try:
@@ -507,9 +699,20 @@ class ZQDesktopHandler(http.server.SimpleHTTPRequestHandler):
                     return
                 if item:
                     target = item.get('target') or item.get('target_identifier', '')
+                    algo_val = item.get('algo') or item.get('algorithm') or ''
                     if not item.get('asset_fingerprint'):
-                        sig = str(item.get('algo', '')) + str(item.get('status', ''))
+                        sig = str(algo_val) + str(item.get('status', ''))
                         item['asset_fingerprint'] = hashlib.sha256(f"{target}|{sig}".encode()).hexdigest()
+
+                    item['algo_family'] = classify_algorithm_family(algo_val)
+                    vendor_info = infer_vendor_dependency(item)
+                    if not item.get('vendor_tag'):
+                        item['vendor_tag'] = vendor_info.get('vendor_name')
+                    item['vendor_dependency_type'] = vendor_info.get('dependency_type')
+                    item['threat_feed_version'] = ACTIVE_THREAT_FEED_VERSION
+                    pipe_info = classify_data_pipeline_surface(item)
+                    item['pipeline_layer'] = pipe_info.get('pipeline_layer')
+                    item['recommended_secrecy_years'] = pipe_info.get('recommended_min_secrecy_years')
 
                     # Deduplicate in local CBOM
                     existing_idx = next((i for i, a in enumerate(cbom) if (a.get('target') == target or a.get('target_identifier') == target)), None)

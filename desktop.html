@@ -880,12 +880,12 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
                   Migration Velocity & Risk Burn-Down
                 </h4>
-                <span class="eco-tag" style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); font-size: 0.72rem;">+35% QoQ Velocity</span>
+                <span id="velocity-chart-badge" class="eco-tag" style="background: rgba(148, 163, 184, 0.15); color: var(--text-dim); font-size: 0.72rem;">0 Assets (Awaiting Scan)</span>
               </div>
               <p class="card-desc">Reduction of Shor-vulnerable keys vs. hybrid PQC adoption timeline.</p>
 
               <!-- Responsive SVG Interactive Trend Area Chart -->
-              <div class="svg-chart-wrapper">
+              <div class="svg-chart-wrapper" style="position: relative;">
                 <svg viewBox="0 0 500 160" width="100%" height="100%" preserveAspectRatio="none" style="overflow: visible;">
                   <defs>
                     <linearGradient id="pqcAreaGrad" x1="0" y1="0" x2="0" y2="1">
@@ -909,22 +909,24 @@
                   <text x="32" y="69" fill="var(--text-dim)" font-size="10" text-anchor="end">50%</text>
                   <text x="32" y="114" fill="var(--text-dim)" font-size="10" text-anchor="end">25%</text>
 
-                  <!-- PQC Adoption Curve Area & Line -->
-                  <path d="M 50 135 Q 150 120 250 85 T 450 30 L 450 145 L 50 145 Z" fill="url(#pqcAreaGrad)" />
-                  <path d="M 50 135 Q 150 120 250 85 T 450 30" fill="none" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" />
+                  <g id="velocity-chart-data-group" style="opacity: 0.14; transition: opacity 0.25s ease;">
+                    <!-- PQC Adoption Curve Area & Line -->
+                    <path d="M 50 135 Q 150 120 250 85 T 450 30 L 450 145 L 50 145 Z" fill="url(#pqcAreaGrad)" />
+                    <path id="velocity-pqc-line" d="M 50 135 Q 150 120 250 85 T 450 30" fill="none" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" />
 
-                  <!-- Vulnerable Keys Burn-down Curve Area & Line -->
-                  <path d="M 50 35 Q 150 55 250 80 T 450 125 L 450 145 L 50 145 Z" fill="url(#vulnAreaGrad)" />
-                  <path d="M 50 35 Q 150 55 250 80 T 450 125" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="6,4" stroke-linecap="round" />
+                    <!-- Vulnerable Keys Burn-down Curve Area & Line -->
+                    <path d="M 50 35 Q 150 55 250 80 T 450 125 L 450 145 L 50 145 Z" fill="url(#vulnAreaGrad)" />
+                    <path id="velocity-vuln-line" d="M 50 35 Q 150 55 250 80 T 450 125" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="6,4" stroke-linecap="round" />
 
-                  <!-- Data Points (Circles) -->
-                  <circle cx="50" cy="135" r="4" fill="#06b6d4" />
-                  <circle cx="250" cy="85" r="4" fill="#06b6d4" />
-                  <circle cx="450" cy="30" r="5" fill="#38bdf8" stroke="#fff" stroke-width="2" />
+                    <!-- Data Points (Circles) -->
+                    <circle cx="50" cy="135" r="4" fill="#06b6d4" />
+                    <circle cx="250" cy="85" r="4" fill="#06b6d4" />
+                    <circle id="velocity-pqc-dot" cx="450" cy="30" r="5" fill="#38bdf8" stroke="#fff" stroke-width="2" />
 
-                  <circle cx="50" cy="35" r="4" fill="#f43f5e" />
-                  <circle cx="250" cy="80" r="4" fill="#f43f5e" />
-                  <circle cx="450" cy="125" r="5" fill="#f43f5e" />
+                    <circle cx="50" cy="35" r="4" fill="#f43f5e" />
+                    <circle cx="250" cy="80" r="4" fill="#f43f5e" />
+                    <circle id="velocity-vuln-dot" cx="450" cy="125" r="5" fill="#f43f5e" />
+                  </g>
 
                   <!-- X-Axis Labels -->
                   <text x="50" y="158" fill="var(--text-dim)" font-size="10" text-anchor="middle">Q1 Baseline</text>
@@ -932,6 +934,10 @@
                   <text x="310" y="158" fill="var(--text-dim)" font-size="10" text-anchor="middle">Q3 Hybrid</text>
                   <text x="450" y="158" fill="var(--accent-cyan)" font-size="10" font-weight="700" text-anchor="middle">Current Posture</text>
                 </svg>
+                <div id="velocity-chart-empty-state" style="position: absolute; inset: 12px 24px 24px 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgba(6, 9, 18, 0.72); border: 1px dashed rgba(148, 163, 184, 0.25); border-radius: 8px; padding: 0.75rem;">
+                  <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-main);" data-i18n="chartZeroTitle">Zero-State Inventory (0 Assets)</span>
+                  <span style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.2rem;" data-i18n="chartZeroDesc">Run CBOM Discovery to populate live PQC vs. Legacy burn-down metrics.</span>
+                </div>
               </div>
 
               <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 0.6rem; font-size: 0.78rem;">
@@ -1045,10 +1051,36 @@
               <span class="eco-tag" style="background: rgba(56, 189, 248, 0.15); color: var(--accent-blue);">NO AGENT REQUIRED</span>
             </div>
 
-            <div class="scan-input-box">
-              <input type="text" id="agentless-target-input" class="form-input" placeholder="e.g. secure.bank.com:443 or api.corp.net">
+            <div class="scan-input-box" style="flex-wrap: wrap;">
+              <input type="text" id="agentless-target-input" class="form-input" style="flex: 2; min-width: 240px;" placeholder="e.g. secure.bank.com:443 or api.corp.net">
+              <select id="agentless-vendor-select" class="form-input" style="flex: 1; min-width: 190px;" title="Supply-Chain / Vendor Dependency Tag">
+                <option value="">Vendor: Auto-Detect</option>
+                <option value="Cloudflare Edge / SSL">Cloudflare Edge / SSL</option>
+                <option value="AWS Certificate Manager / KMS">AWS Certificate Manager / KMS</option>
+                <option value="Google Trust Services / Cloud KMS">Google Cloud KMS / Trust</option>
+                <option value="Microsoft Azure Key Vault">Microsoft Azure Key Vault</option>
+                <option value="HashiCorp Vault PKI">HashiCorp Vault PKI</option>
+                <option value="DigiCert Enterprise PKI">DigiCert / Commercial CA</option>
+                <option value="Self-Managed / Internal Infrastructure">Self-Managed / On-Premises</option>
+              </select>
               <button id="btn-agentless-scan" class="btn-primary" onclick="runAgentlessScan()" data-i18n="btnStartRemoteScan">Run Remote Scan</button>
             </div>
+          </div>
+
+          <!-- PHASE 8.6: ALGORITHMIC MONOCULTURE & THREAT FEED HARDENING BANNER -->
+          <div id="cbom-hardening-banner" class="form-card" style="max-width: 100%; margin-bottom: 1.5rem; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.05); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div style="flex: 1; min-width: 280px;">
+              <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.35rem;">
+                <span id="cbom-mono-badge" class="eco-tag" style="background: rgba(148, 163, 184, 0.15); color: var(--text-dim); font-weight: 700;">DIVERSITY: AWAITING SCAN</span>
+                <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-cyan);">Feed: NIST-PQC-FEED-2026.1</span>
+              </div>
+              <div id="cbom-mono-desc" style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.5;">
+                No assets scanned yet. Run CBOM Discovery to evaluate mathematical family diversity (Lattice ML-KEM/ML-DSA vs. FIPS 205 SLH-DSA) and vendor dependencies.
+              </div>
+            </div>
+            <button class="btn-outline" id="btn-reeval-feed" onclick="runThreatFeedReEvaluation()" style="border-color: var(--accent-cyan); color: var(--accent-cyan); white-space: nowrap;">
+              ↻ <span data-i18n="btnReevalFeed">Re-Evaluate Threat Feed</span>
+            </button>
           </div>
 
           <!-- CBOM INVENTORY TABLE -->
@@ -1069,6 +1101,28 @@
               </tbody>
             </table>
             <div id="tenant-cbom-pagination" class="pagination-bar"></div>
+          </div>
+
+          <!-- PHASE 10.2 & 10.3: EDGE / MOBILE / EV PQC AUDIT & FIRMWARE/OTA TRUST SCANNER -->
+          <div class="form-card" style="max-width: 100%; margin-top: 1.8rem; border-color: rgba(16, 185, 129, 0.35);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1rem;">
+              <div>
+                <span class="eco-tag" style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); font-weight: 700;">PHASE 10.2 &amp; 10.3 • DEVICE / EV &amp; OTA TRUST GUARD</span>
+                <h3 style="color: var(--text-main); margin: 0.4rem 0 0.2rem 0;">Non-Server Device Layers &amp; Firmware/Binary Trust Scanner</h3>
+                <p style="color: var(--text-muted); font-size: 0.84rem; margin: 0;">Audit Harvest-Now-Decrypt-Later &amp; Trust-Now-Exploit-Later across Mobile, Edge/IoT, EV OTA signing, and local binaries.</p>
+              </div>
+              <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+                <select id="device-pqc-class-select" class="form-input" style="min-width: 210px; padding: 6px 10px; font-size: 0.82rem;">
+                  <option value="CONNECTED_EV_VEHICLE">🚗 Connected EV / Automotive</option>
+                  <option value="EDGE_IOT_SENSOR">🔌 Edge / Industrial IoT (12 Yr)</option>
+                  <option value="MOBILE_WEARABLE">📱 Mobile / Wearable (Android/iOS)</option>
+                </select>
+                <button class="btn-primary" onclick="runDeviceAndArtifactAuditUi()" style="padding: 6px 14px; font-size: 0.82rem;">Run Device &amp; OTA Audit</button>
+              </div>
+            </div>
+            <div id="device-pqc-audit-result" style="font-size: 0.83rem; color: var(--text-muted); padding: 0.85rem; border-radius: 6px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06);">
+              Select a device profile to inspect 4-layer separation (Network TLS/V2X, Device Identity, Secure Boot/OTA Signing, Proximity Key) and lifecycle resource constraints.
+            </div>
           </div>
         </div>
 
@@ -1139,6 +1193,24 @@
             </div>
             <pre style="margin: 0; padding: 1.2rem; font-family: var(--font-mono); font-size: 0.88rem; line-height: 1.6; color: #e2e8f0; overflow-x: auto;"><code id="pqc-code-display">// Loading PQC Code Snippet...</code></pre>
           </div>
+
+          <!-- PHASE 9.5 & 9.7: SHIFT-LEFT LEGACY CODE SCANNER & UPSTREAM DEFAULT DRIFT RADAR -->
+          <div class="form-card" style="max-width: 100%; margin-top: 1.5rem; border-color: rgba(6, 182, 212, 0.35);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1rem;">
+              <div>
+                <span class="eco-tag" style="background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); font-weight: 700;">PHASE 9.5 &amp; 9.7 • SHIFT-LEFT &amp; DEFAULT DRIFT RADAR</span>
+                <h3 style="color: var(--text-main); margin: 0.4rem 0 0.2rem 0;" data-i18n="codeRadarTitle">Legacy Crypto Code Auditor &amp; Platform Default Radar</h3>
+                <p style="color: var(--text-muted); font-size: 0.84rem; margin: 0;" data-i18n="codeRadarDesc">Detect pinned/hardcoded RSA, ECC, or legacy TLS calls vs. components that inherit PQC defaults automatically.</p>
+              </div>
+              <button class="btn-primary" onclick="runShiftLeftCodeAudit()" style="background: linear-gradient(135deg, #06b6d4, #6366f1);">
+                ⚡ <span data-i18n="btnAuditLegacyCode">Audit Code &amp; Map Drop-In Wrapper</span>
+              </button>
+            </div>
+            <textarea id="legacy-code-scan-input" class="form-input" rows="4" style="font-family: var(--font-mono); font-size: 0.82rem; margin-bottom: 0.9rem;" placeholder="Paste source snippet, e.g.: rsa.GenerateKey(rand.Reader, 2048) or tls.Config{MinVersion: tls.VersionTLS10, CurvePreferences: []tls.CurveID{tls.CurveP256}}"></textarea>
+            <div id="legacy-code-scan-result" style="font-size: 0.84rem; color: var(--text-muted); padding: 0.8rem; border-radius: 6px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06);">
+              Ready to classify: <code>INHERITED_PLATFORM_DEFAULT</code> vs. <code>PINNED_OR_HARDCODED</code> &amp; low-footprint readiness.
+            </div>
+          </div>
         </div>
 
         <!-- TAB: CRYPTO AGILITY BENCHMARK & STRESS TESTER (MODUL 6.2) -->
@@ -1181,6 +1253,9 @@
                 </button>
                 <button class="btn-outline" id="prof-btn-defense" onclick="selectBenchmarkProfile('defense')" style="padding: 6px 12px; font-size: 0.8rem;">
                   🌐 Sovereign Defense Backbone
+                </button>
+                <button class="btn-outline" id="prof-btn-archive" onclick="selectBenchmarkProfile('archive')" style="padding: 6px 12px; font-size: 0.8rem;">
+                  🗄️ Long-Term Archive (SLH-DSA)
                 </button>
               </div>
             </div>
@@ -1372,6 +1447,10 @@ certbot certonly \
   -d api.banking.example.com</code></pre>
                   <button class="btn-outline" onclick="copyAcmeConfigCode()" style="position: absolute; right: 10px; top: 10px; font-size: 0.72rem; padding: 3px 8px;">Copy Config</button>
                 </div>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.06); font-size: 0.82rem;">
+                <span style="color: var(--text-muted);">🔄 <strong>Zero-Touch Renewal Policy (9.4):</strong> Auto-renew Composite X.509 30 days prior + graceful <code>nginx -s reload</code> on <code>deploy/pqc-proxy</code>.</span>
+                <span class="eco-tag" style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald);">GRACEFUL RELOAD ARMED</span>
               </div>
             </div>
           </div>
@@ -1794,6 +1873,11 @@ jobs:
               <span class="eco-tag" style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); font-weight: 600;">Active Gateways</span>
             </div>
 
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; padding: 0.75rem 1rem; margin-bottom: 1rem; border-radius: 6px; background: rgba(6, 182, 212, 0.06); border: 1px solid rgba(6, 182, 212, 0.2);">
+              <span id="proxy-downgrade-status" style="font-size: 0.82rem; color: var(--text-muted);">🛡️ <strong>Anti-Downgrade Guard (Phase 10.3):</strong> Monitoring for classical bidding-down fallbacks (<code>mlkem768_required</code>).</span>
+              <button class="btn-outline" onclick="runProxyDowngradeCheckUi()" style="padding: 4px 10px; font-size: 0.76rem; border-color: var(--accent-cyan); color: var(--accent-cyan);">Verify Downgrade Telemetry</button>
+            </div>
+
             <div style="overflow-x: auto;">
               <table class="benchmark-compare-table">
                 <thead>
@@ -2094,6 +2178,24 @@ jobs:
               </div>
             </div>
           </div>
+
+          <!-- PHASE 9.1: INTERACTIVE QUANTUM BLAST-RADIUS GRAPH -->
+          <div id="blast-radius-card" class="form-card" style="max-width: 100%; border-color: rgba(168, 85, 247, 0.35);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1rem;">
+              <div>
+                <span class="eco-tag" style="background: rgba(168, 85, 247, 0.15); color: var(--accent-purple); font-weight: 700;">PHASE 9.1 • INTERACTIVE QUANTUM BLAST-RADIUS GRAPH</span>
+                <h3 style="color: var(--text-main); margin: 0.4rem 0 0.2rem 0;">Downstream SNDL Blast-Radius Topology</h3>
+                <p style="color: var(--text-muted); font-size: 0.84rem; margin: 0;">Click any discovered endpoint node below to inspect downstream record exposure linked to Core Vault.</p>
+              </div>
+              <button class="btn-outline" onclick="renderQuantumBlastRadiusGraph()" style="border-color: var(--accent-purple); color: var(--accent-purple);">↻ Refresh Topology</button>
+            </div>
+            <div id="blast-radius-graph-canvas" style="background: rgba(6, 9, 18, 0.75); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 1rem; min-height: 220px; display: flex; flex-direction: column; gap: 1rem;">
+              <div style="color: var(--text-dim); font-size: 0.85rem; text-align: center; padding: 2rem;">No CBOM nodes scanned yet — run CBOM Discovery to map blast-radius paths.</div>
+            </div>
+            <div id="blast-radius-detail" style="margin-top: 0.9rem; font-size: 0.83rem; color: var(--text-muted); padding: 0.75rem 1rem; border-radius: 6px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06);">
+              Select a node to compute Store-Now-Decrypt-Later downstream impact.
+            </div>
+          </div>
         </div>
 
         <!-- TAB 4: GLOBAL REGULATORY COMPLIANCE ENGINE -->
@@ -2118,7 +2220,7 @@ jobs:
           </div>
 
           <!-- Overall Readiness Header -->
-          <div class="metrics-grid" style="margin-bottom: 2rem;">
+          <div class="metrics-grid" style="margin-bottom: 1.2rem;">
             <div class="metric-card">
               <div class="metric-val" id="compliance-overall-score" style="color: var(--accent-amber);">--%</div>
               <div class="metric-label">Composite Readiness Score</div>
@@ -2133,8 +2235,14 @@ jobs:
             </div>
             <div class="metric-card">
               <div class="metric-val" id="compliance-vulnerable-count" style="color: var(--accent-rose);">--</div>
-              <div class="metric-label">Non-Compliant Legacy</div>
+              <div class="metric-label">Action-Required Legacy</div>
             </div>
+          </div>
+
+          <!-- Terminology & Scope Guardrail Notice (Phase 8.6) -->
+          <div id="compliance-guardrail-notice" style="margin-bottom: 1.8rem; padding: 0.85rem 1.15rem; border-radius: var(--radius-md); background: rgba(6, 182, 212, 0.06); border: 1px solid rgba(6, 182, 212, 0.25); font-size: 0.81rem; color: var(--text-muted); line-height: 1.55;">
+            <strong style="color: var(--accent-cyan);" data-i18n="complianceScopeTitle">Evaluation Scope &amp; Terminology Guardrail:</strong>
+            <span data-i18n="complianceScopeDesc">Results reflect automated internal posture benchmarking (hybrid-ready, aligned with NIST FIPS 203/204/205, ETSI TS 103 744, BSI TR-02102-1, UU PDP No. 27/2022 &amp; BSSN guidance, and validated via internal test suite)—not a third-party CMVP or regulatory accreditation certificate.</span>
           </div>
 
           <!-- Financial Risk Exposure & Board Brief Card (Value at Risk - VaR) -->
@@ -2204,6 +2312,22 @@ jobs:
               </table>
             </div>
           </div>
+
+          <!-- PHASE 10.3: MIGRATION WAVE PLANNER & VENDOR READINESS SCORECARD -->
+          <div class="form-card" style="max-width: 100%; margin-top: 2rem; border-color: rgba(168, 85, 247, 0.35);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1rem;">
+              <div>
+                <span class="eco-tag" style="background: rgba(168, 85, 247, 0.15); color: var(--accent-purple); font-weight: 700;">PHASE 10.3 • GOVERNANCE &amp; PROCUREMENT PLANNER</span>
+                <h3 style="color: var(--text-main); margin: 0.4rem 0 0.2rem 0;">Migration Wave Planner (Wave 1–3) &amp; Vendor Scorecard</h3>
+                <p style="color: var(--text-muted); font-size: 0.84rem; margin: 0;">Automatically prioritizes CBOM gaps into Wave 1 (Quick Wins), Wave 2 (Refactor), and Wave 3 (Hardware/OTA) with supplier PQC scores.</p>
+              </div>
+              <button class="btn-outline" onclick="renderMigrationWavesAndVendorsUi()" style="border-color: var(--accent-purple); color: var(--accent-purple);">↻ Refresh Waves &amp; Vendors</button>
+            </div>
+            <div id="phase10-waves-vendors-box" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; font-size: 0.83rem; color: var(--text-muted);">
+              <div style="padding: 0.9rem; border-radius: 8px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.06);">Run CBOM Discovery to populate Wave 1–3 execution plan.</div>
+              <div style="padding: 0.9rem; border-radius: 8px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.06);">Run CBOM Discovery to calculate Vendor &amp; Supply-Chain Readiness Scorecard.</div>
+            </div>
+          </div>
         </div>
 
         <!-- TAB 4: SENTINELOPS AGENTS -->
@@ -2217,11 +2341,32 @@ jobs:
           </div>
 
           <div class="form-card" style="max-width: 100%; margin-bottom: 2rem;">
-            <h4>Agent Installation Command</h4>
-            <div class="terminal-box" style="margin: 0.8rem 0;">
-              curl -sSL https://sentinelops.ctar.tech/install.sh | sudo bash -s -- --token=zq_agent_sec_9918231908234 --region=ap-southeast-1
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 0.8rem;">
+              <h4 style="margin: 0;">Agent Installation &amp; Air-Gap Offline Bundle (Phase 9.6)</h4>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="btn-outline" id="sentinel-mode-btn-online" onclick="switchSentinelInstallTab('online')" style="padding: 4px 10px; font-size: 0.78rem; border-color: var(--accent-cyan); background: rgba(6,182,212,0.1);">☁️ Online Cloud Install</button>
+                <button class="btn-outline" id="sentinel-mode-btn-offline" onclick="switchSentinelInstallTab('offline')" style="padding: 4px 10px; font-size: 0.78rem;">📦 Offline Bundle (Air-Gap)</button>
+              </div>
             </div>
-            <small style="color: var(--text-dim);">Agents run as a low-memory background service (&lt; 25MB RAM) with automatic TLS discovery.</small>
+            <div id="sentinel-install-online">
+              <div class="terminal-box" style="margin: 0.8rem 0;">
+                curl -sSL https://sentinelops.ctar.tech/install.sh | sudo bash -s -- --token=zq_agent_sec_9918231908234 --region=ap-southeast-1
+              </div>
+              <small style="color: var(--text-dim);">Agents run as a low-memory background service (&lt; 25MB RAM) with automatic TLS discovery.</small>
+            </div>
+            <div id="sentinel-install-offline" style="display: none;">
+              <div class="terminal-box" style="margin: 0.8rem 0; font-size: 0.79rem;">
+                # 1. Copy verified ZentyQuetry-v1.0.0-windows-x64.zip &amp; license.lic to Air-Gap Node<br>
+                # 2. Verify package &amp; rule-pack integrity before execution:<br>
+                CertUtil -hashfile ZentyQuetry-v1.0.0-windows-x64.zip SHA256<br>
+                python sentinelops.py zqfeed verify --out rules.zqfeed
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.6rem;">
+                <small style="color: var(--text-muted);">100% zero-internet operation with deterministic SHA-256 &amp; Ed25519 verification.</small>
+                <button class="btn-primary" onclick="downloadAndVerifyZqFeed()" style="padding: 6px 12px; font-size: 0.8rem;">⬇ Generate &amp; Verify .zqfeed Rule Pack</button>
+              </div>
+              <div id="zqfeed-verify-status" style="margin-top: 0.6rem; font-size: 0.8rem; color: var(--accent-cyan);"></div>
+            </div>
           </div>
 
           <div class="data-table-container">
@@ -2305,11 +2450,41 @@ jobs:
               <div class="eco-icon" style="color: var(--accent-cyan);">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
               </div>
-              <h4 style="font-size: 1.1rem; margin-bottom: 0.4rem;">ZentyCore SSO & IAM</h4>
+              <h4 style="font-size: 1.1rem; margin-bottom: 0.4rem;">ZentyCore SSO &amp; IAM</h4>
               <p style="font-size: 0.83rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1rem;">
                 Centralized Single Sign-On, multi-tenant RBAC claims, and cryptographic agility posture assertions.
               </p>
               <a href="/api/ecosystem?target=zentycore" target="_blank" class="btn-outline" style="display: inline-block; padding: 4px 10px; font-size: 0.78rem; text-decoration: none;">SSO Token Claims &rarr;</a>
+            </div>
+
+            <!-- ancaman.id (Phase 10.1) -->
+            <div class="eco-card">
+              <div class="eco-icon" style="color: var(--accent-emerald);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/></svg>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem;">
+                <h4 style="font-size: 1.05rem; margin: 0;">ancaman.id (Kernel)</h4>
+                <span class="eco-tag" style="background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); font-size: 0.65rem;">BETA CONTRACT</span>
+              </div>
+              <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1rem;">
+                Endpoint AV &amp; AI kernel mini-filter layer protecting OS runtime &amp; reporting host crypto readiness into Unified CBOM.
+              </p>
+              <button class="btn-outline" onclick="ingestSampleEcosystemFeed('ancaman.id')" style="padding: 4px 10px; font-size: 0.76rem;">Sync Endpoint Feed &rarr;</button>
+            </div>
+
+            <!-- ZentyRecon (Phase 10.1) -->
+            <div class="eco-card">
+              <div class="eco-icon" style="color: var(--accent-purple);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem;">
+                <h4 style="font-size: 1.05rem; margin: 0;">ZentyRecon (Browser)</h4>
+                <span class="eco-tag" style="background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); font-size: 0.65rem;">BETA CONTRACT</span>
+              </div>
+              <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1rem;">
+                Browser extension recon validating ClientHello PQC support &amp; web surface TLS posture from client perspective.
+              </p>
+              <button class="btn-outline" onclick="ingestSampleEcosystemFeed('ZentyRecon')" style="padding: 4px 10px; font-size: 0.76rem;">Sync Browser Recon &rarr;</button>
             </div>
           </div>
 

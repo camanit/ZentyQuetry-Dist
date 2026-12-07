@@ -36,6 +36,46 @@ except ImportError:
 
 BASE_DIR = Path(__file__).resolve().parent
 
+try:
+    from tools.pqc_hardening import (
+        classify_algorithm_family,
+        detect_algorithmic_monoculture,
+        infer_vendor_dependency,
+        reevaluate_cbom_against_feed,
+        sanitize_telemetry_payload,
+        ACTIVE_THREAT_FEED_VERSION,
+    )
+except ImportError:
+    classify_algorithm_family = lambda a: "UNKNOWN"
+    detect_algorithmic_monoculture = lambda assets: {"status": "UNAVAILABLE"}
+    infer_vendor_dependency = lambda a: {"vendor_name": "Self-Managed", "dependency_type": "INTERNAL_INFRA", "lock_in_risk": "LOW"}
+    reevaluate_cbom_against_feed = lambda assets, feed_version="": {"assets": assets, "reclassified_count": 0}
+    sanitize_telemetry_payload = lambda p, strip_tenant=True: p
+    re_evaluate_nextgen = None
+try:
+    from tools.pqc_nextgen import (
+        classify_data_pipeline_surface,
+        classify_default_inheritance,
+        generate_signed_zqfeed,
+        verify_signed_zqfeed,
+    )
+except ImportError:
+    classify_data_pipeline_surface = lambda a: {"pipeline_layer": "CORE_INFRASTRUCTURE_CHANNEL"}
+    classify_default_inheritance = lambda s: {"classification": "REVIEW_REQUIRED", "findings": []}
+    generate_signed_zqfeed = lambda: {"bundle_type": "zqfeed", "payload": {"rules": []}}
+    verify_signed_zqfeed = lambda d: {"valid": False}
+
+try:
+    from tools.pqc_ecosystem_devices import (
+        build_vendor_readiness_scorecard,
+        plan_migration_waves,
+        scan_artifact_trust_chain,
+    )
+except ImportError:
+    build_vendor_readiness_scorecard = lambda assets: []
+    plan_migration_waves = lambda assets: {"total_pending_migrations": 0}
+    scan_artifact_trust_chain = lambda t: {"status": "ERROR"}
+
 def compute_asset_fingerprint(target_identifier, asset_type, protocol, key_or_cert_material):
     """
     Menghasilkan SHA-256 fingerprint unik yang konsisten untuk deduplikasi aset CBOM.
@@ -148,12 +188,14 @@ def scan_tls_endpoint(target_host, port=443, timeout=10, scan_mode="EDGE_DAEMON"
                     "tls_version": tls_version,
                     "cipher_suite": cipher_name,
                     "algorithm": algo_name,
+                    "algo_family": classify_algorithm_family(algo_name),
                     "key_size_bits": key_size,
                     "signature_algorithm": sig_algo,
                     "quantum_status": q_status,
                     "sndl_risk_score": sndl_score,
                     "subject": subject,
                     "issuer": issuer,
+                    "vendor_tag": infer_vendor_dependency({"issuer": issuer, "target": target_identifier})["vendor_name"],
                     "valid_from": not_before,
                     "valid_to": not_after,
                     "serial_number": serial,
@@ -674,6 +716,27 @@ def main():
     p_remed.add_argument("--canary", action="store_true", help="Perform staged canary rollout")
     p_remed.add_argument("--dry-run", action="store_true", help="Simulate remediation without committing changes")
 
+    # Command: re-evaluate (Threat Feed & Monoculture Assessment)
+    p_reeval = subparsers.add_parser("re-evaluate", help="Re-evaluate local CBOM inventory against updated PQC threat feed")
+    p_reeval.add_argument("--file", default="local_cbom.json", help="Path to local CBOM JSON file")
+
+    # Command: audit-code (Phase 9.5 & 9.7: Pinned/Hardcoded vs Inherited Default Scanner)
+    p_code = subparsers.add_parser("audit-code", help="Scan a source file for pinned/hardcoded legacy crypto vs platform PQC defaults")
+    p_code.add_argument("source_file", help="Path to source code file to inspect")
+
+    # Command: zqfeed (Phase 9.6: Offline Air-Gap Rule Pack Generator / Verifier)
+    p_feed = subparsers.add_parser("zqfeed", help="Generate or verify signed .zqfeed offline rule bundles")
+    p_feed.add_argument("action", choices=["generate", "verify"], help="Generate or verify .zqfeed bundle")
+    p_feed.add_argument("--out", default="rules.zqfeed", help="Bundle path (.zqfeed)")
+
+    # Command: scan-artifact (Phase 10.3: Signed Firmware / Binary / OTA Trust-Chain Scanner)
+    p_art = subparsers.add_parser("scan-artifact", help="Scan binary/firmware/OTA artifact for Trust-Now-Exploit-Later exposure")
+    p_art.add_argument("artifact_path", help="Path to .exe/.bin/.fw/.apk/.ipa file")
+
+    # Command: migration-waves (Phase 10.3: Migration Wave 1-3 & Vendor Scorecard)
+    p_waves = subparsers.add_parser("migration-waves", help="Generate Wave 1-3 migration plan & vendor scorecard from local CBOM")
+    p_waves.add_argument("--file", default="local_cbom.json", help="Path to local CBOM JSON file")
+
     args = parser.parse_args()
 
     print("=" * 65)
@@ -708,6 +771,63 @@ def main():
 
     elif args.command == "remediate":
         execute_remediation(args.target, args.algo, dry_run=args.dry_run, is_rollback=args.rollback, is_canary=args.canary)
+
+    elif args.command == "re-evaluate":
+        cbom_path = BASE_DIR / args.file
+        if not cbom_path.exists():
+            print(f"[-] Local CBOM file not found: {cbom_path}")
+        else:
+            assets = json.loads(cbom_path.read_text("utf-8"))
+            report = reevaluate_cbom_against_feed(assets)
+            cbom_path.write_text(json.dumps(report["assets"], indent=2, ensure_ascii=False), "utf-8")
+            mono = report["monoculture"]
+            print(f"[+] Re-evaluated {report['total_assets']} asset(s) under {report['feed_version']}")
+            print(f"    Reclassified : {report['reclassified_count']}")
+            print(f"    Monoculture  : {mono['status']} ({mono['recommendation']})")
+
+    elif args.command == "audit-code":
+        src = Path(args.source_file)
+        if not src.exists():
+            print(f"[-] Source file not found: {src}")
+        else:
+            audit_res = classify_default_inheritance(src.read_text("utf-8", errors="ignore"))
+            print(f"[+] Classification: {audit_res['classification']} (Findings: {audit_res['findings_count']})")
+            for fnd in audit_res["findings"]:
+                print(f"    - [{fnd['severity']}] {fnd['finding']} -> {fnd['recommended_wrapper']}")
+
+    elif args.command == "zqfeed":
+        bundle_path = BASE_DIR / args.out
+        if args.action == "generate":
+            bundle = generate_signed_zqfeed()
+            bundle_path.write_text(json.dumps(bundle, indent=2), "utf-8")
+            print(f"[+] Generated signed offline rule pack: {bundle_path} ({bundle['algorithm']}, SHA-256: {bundle['sha256'][:16]}...)")
+        else:
+            if not bundle_path.exists():
+                print(f"[-] Bundle not found: {bundle_path}")
+            else:
+                ver = verify_signed_zqfeed(json.loads(bundle_path.read_text("utf-8")))
+                print(f"[+] Verification: {'VALID' if ver['valid'] else 'INVALID'} — {ver['reason']}")
+
+    elif args.command == "scan-artifact":
+        res = scan_artifact_trust_chain(args.artifact_path)
+        if res.get("status") != "SUCCESS":
+            print(f"[-] {res.get('message', 'Artifact scan failed.')}")
+        else:
+            print(f"[+] Artifact  : {res['artifact_name']} ({res['artifact_format']})")
+            print(f"    Signature : {res['signature_algorithm']}")
+            print(f"    TNEL Risk : {res['trust_now_exploit_later_risk']}")
+            print(f"    SHA-256   : {res['sha256'][:16]}...")
+
+    elif args.command == "migration-waves":
+        cbom_path = BASE_DIR / args.file
+        assets = json.loads(cbom_path.read_text("utf-8")) if cbom_path.exists() else []
+        waves = plan_migration_waves(assets)
+        vendors = build_vendor_readiness_scorecard(assets)
+        print(f"[+] Pending Migrations: {waves['total_pending_migrations']}")
+        print(f"    Wave 1 (Quick Wins): {len(waves.get('wave_1_quick_wins', []))}")
+        print(f"    Wave 2 (Refactor)  : {len(waves.get('wave_2_code_refactoring', []))}")
+        print(f"    Wave 3 (HW/OTA)    : {len(waves.get('wave_3_hardware_firmware', []))}")
+        print(f"    Vendors Audited    : {len(vendors)}")
 
     else:
         # Default run demo scan on public endpoints
