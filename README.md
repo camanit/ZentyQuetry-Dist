@@ -1,7 +1,7 @@
 # ZentyQuetry™ Enterprise PQC Platform
 **Post-Quantum Cryptography (PQC), CBOM Deep Discovery & Cryptographic Agility Migration Platform**
 
-[![Status](https://img.shields.io/badge/Release-V.1.0%20ENTERPRISE-10b981?style=flat&logo=shield)](https://github.com/camanit/ZentyQuetry)
+[![Status](https://img.shields.io/badge/Release-V.2.0%20ENTERPRISE-10b981?style=flat&logo=shield)](https://github.com/camanit/ZentyQuetry)
 [![PQC Standards](https://img.shields.io/badge/NIST-FIPS%20203%20%7C%20204%20%7C%20205-purple?style=flat)](https://csrc.nist.gov/publications/detail/fips/203/final)
 [![FIPS Kepatuhan](https://img.shields.io/badge/Compliance-FIPS%20140--3%20Hybrid-06b6d4?style=flat)]()
 [![Hardware Lock](https://img.shields.io/badge/Air--Gap-Hardware%20Node%20Binding-f59e0b?style=flat)]()
@@ -56,10 +56,10 @@ ZentyQuetry™ adalah platform enterprise terpadu untuk memantau, memetakan, men
 
 ## 🔄 Panduan Upgrade Versi Aplikasi (Zero-Downtime)
 
-Saat rilis versi baru diterbitkan (misalnya dari `v0.1.0` ke `v1.0.0`), Anda dapat memperbarui aplikasi tanpa khawatir kehilangan konfigurasi maupun lisensi aktif:
+Saat rilis versi baru diterbitkan (misalnya dari `v1.0.0` ke `v2.0.0`), Anda dapat memperbarui aplikasi tanpa khawatir kehilangan konfigurasi maupun lisensi aktif:
 
 ### Metode 1: Distribusi Biner Mandiri (`ZentyQuetry.exe`)
-1. Unduh arsip rilis terbaru `ZentyQuetry-v1.0.0-windows-x64.zip` dari [GitHub Releases](https://github.com/camanit/ZentyQuetry-Dist/releases).
+1. Unduh arsip rilis terbaru `ZentyQuetry-v2.0.0-windows-x64.zip` dari [GitHub Releases](https://github.com/camanit/ZentyQuetry-Dist/releases).
 2. Tutup aplikasi yang sedang berjalan (`stop-zentyquetry.bat` atau tutup jendela aplikasi).
 3. Ekstrak dan timpa berkas `ZentyQuetry.exe`, `desktop.html`, `desktop_app.js`, dan `styles.css` ke direktori instalasi Anda.
 4. **PENTING**: Berkas `license.lic` yang sudah ada **TIDAK PERLU DIUBAH ATAU DIHAPUS**.

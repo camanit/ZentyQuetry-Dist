@@ -39,7 +39,7 @@
         </div>
         <div>
           <span class="brand-title">ZENTYQUETRY</span>
-          <span class="brand-tag">SOVEREIGN V1.0</span>
+          <span class="brand-tag">SOVEREIGN V2.0</span>
         </div>
       </div>
     </div>
@@ -103,6 +103,12 @@
         </span>
         <span style="display:inline-flex;align-items:center;gap:3px;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.25);border-radius:20px;padding:2px 9px;font-size:.68rem;color:#a855f7;font-weight:700;">
           <span style="width:5px;height:5px;border-radius:50%;background:#a855f7;"></span>ZentyInfoSec SOC
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:3px;background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.28);border-radius:20px;padding:2px 9px;font-size:.68rem;color:#fb7185;font-weight:700;">
+          <span style="width:5px;height:5px;border-radius:50%;background:#fb7185;"></span>ancaman.id
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:3px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.28);border-radius:20px;padding:2px 9px;font-size:.68rem;color:#fbbf24;font-weight:700;">
+          <span style="width:5px;height:5px;border-radius:50%;background:#fbbf24;"></span>ZentyRecon
         </span>
       </div>
       <h1 class="hero-title">
@@ -457,11 +463,29 @@
                 <td style="padding: 10px 16px; color: var(--text-dim);">🔒 Terkunci (Paket Ent)</td>
                 <td style="padding: 10px 16px; color: var(--accent-emerald); font-weight: 600;">🛡️ Eksklusif Enterprise</td>
               </tr>
-              <tr>
+              <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
                 <td style="padding: 10px 16px; font-weight: 600;">SentinelOps Autonomous Remediation Daemon</td>
                 <td style="padding: 10px 16px; color: var(--text-dim);">🔒 Terkunci</td>
                 <td style="padding: 10px 16px; color: var(--text-dim);">🔒 Terkunci (Paket Ent)</td>
                 <td style="padding: 10px 16px; color: var(--accent-emerald); font-weight: 600;">🛡️ Multi-Core Canary &amp; Rollback</td>
+              </tr>
+              <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); background: rgba(255,255,255,0.01);">
+                <td style="padding: 10px 16px; font-weight: 600;">Blast-Radius &amp; Cross-Boundary CBOM Graph</td>
+                <td style="padding: 10px 16px; color: var(--text-dim);">🔒 Terkunci</td>
+                <td style="padding: 10px 16px; color: var(--accent-cyan);">✅ Aktif</td>
+                <td style="padding: 10px 16px; color: var(--accent-emerald); font-weight: 600;">✅ Full Topology + Auto-Trace</td>
+              </tr>
+              <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <td style="padding: 10px 16px; font-weight: 600;">Device/EV 4-Layer &amp; OTA Firmware Trust Guard</td>
+                <td style="padding: 10px 16px; color: var(--text-dim);">🔒 Terkunci</td>
+                <td style="padding: 10px 16px; color: var(--accent-cyan);">✅ Aktif</td>
+                <td style="padding: 10px 16px; color: var(--accent-emerald); font-weight: 600;">✅ Full Hardware &amp; OTA Verify</td>
+              </tr>
+              <tr>
+                <td style="padding: 10px 16px; font-weight: 600;">Shift-Left Legacy Code &amp; Default Drift Radar</td>
+                <td style="padding: 10px 16px; color: var(--text-dim);">🔒 Terkunci</td>
+                <td style="padding: 10px 16px; color: var(--accent-cyan);">✅ Aktif</td>
+                <td style="padding: 10px 16px; color: var(--accent-emerald); font-weight: 600;">✅ CI/CD PR Patch + .zqfeed Air-Gap</td>
               </tr>
             </tbody>
           </table>
@@ -485,7 +509,7 @@
               <span data-i18n="upgStep1Title">Unduh Binary / Rilis Terbaru</span>
             </div>
             <p style="color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; margin: 0;" data-i18n="upgStep1Desc">
-              Unduh paket <code>ZentyQuetry-v1.0.0-windows-x64.zip</code> dari repositori resmi. Ekstrak dan ganti file biner atau jalankan langsung tanpa menghapus konfigurasi lama.
+              Unduh paket <code>ZentyQuetry-v2.0.0-windows-x64.zip</code> dari repositori resmi. Ekstrak dan ganti file biner atau jalankan langsung tanpa menghapus konfigurasi lama.
             </p>
           </div>
 
@@ -607,14 +631,15 @@
         </div>
 
         <div>
-          <h4 style="color: var(--text-main); font-size: 0.95rem; margin-bottom: 1rem;">Standards & Audit</h4>
+          <h4 style="color: var(--text-main); font-size: 0.95rem; margin-bottom: 1rem;">Standards &amp; Audit</h4>
           <ul style="list-style: none; font-size: 0.88rem; line-height: 2; color: var(--text-dim);">
             <li>FIPS 140-3 Hybrid Ready</li>
-            <li>NIST FIPS 203 (ML-KEM)</li>
-            <li>NIST FIPS 204 (ML-DSA)</li>
-            <li>NIST FIPS 205 (SLH-DSA)</li>
-            <li>ETSI TS 103 744 Hybrid</li>
-            <li>ISO/IEC 18033-2</li>
+            <li>NIST FIPS 203 / 204 / 205</li>
+            <li>NIST SP 800-227 (KEM) &amp; CycloneDX 1.6</li>
+            <li>BSI TR-02102-1 &amp; ETSI TS 103 744</li>
+            <li>ISO/IEC 18033-2 &amp; RFC 9162 Audit</li>
+            <li>OJK / BSSN &amp; UU PDP No. 27/2022</li>
+            <li>Standards-Aligned Internal Audit</li>
           </ul>
         </div>
 
@@ -1104,7 +1129,7 @@
           </div>
 
           <!-- PHASE 10.2 & 10.3: EDGE / MOBILE / EV PQC AUDIT & FIRMWARE/OTA TRUST SCANNER -->
-          <div class="form-card" style="max-width: 100%; margin-top: 1.8rem; border-color: rgba(16, 185, 129, 0.35);">
+          <div id="phase10-device-guard-card" class="form-card" style="max-width: 100%; margin-top: 1.8rem; border-color: rgba(16, 185, 129, 0.35);">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1rem;">
               <div>
                 <span class="eco-tag" style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); font-weight: 700;">PHASE 10.2 &amp; 10.3 • DEVICE / EV &amp; OTA TRUST GUARD</span>
@@ -1195,7 +1220,7 @@
           </div>
 
           <!-- PHASE 9.5 & 9.7: SHIFT-LEFT LEGACY CODE SCANNER & UPSTREAM DEFAULT DRIFT RADAR -->
-          <div class="form-card" style="max-width: 100%; margin-top: 1.5rem; border-color: rgba(6, 182, 212, 0.35);">
+          <div id="phase9-code-radar-card" class="form-card" style="max-width: 100%; margin-top: 1.5rem; border-color: rgba(6, 182, 212, 0.35);">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1rem;">
               <div>
                 <span class="eco-tag" style="background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); font-weight: 700;">PHASE 9.5 &amp; 9.7 • SHIFT-LEFT &amp; DEFAULT DRIFT RADAR</span>
@@ -2356,9 +2381,9 @@ jobs:
             </div>
             <div id="sentinel-install-offline" style="display: none;">
               <div class="terminal-box" style="margin: 0.8rem 0; font-size: 0.79rem;">
-                # 1. Copy verified ZentyQuetry-v1.0.0-windows-x64.zip &amp; license.lic to Air-Gap Node<br>
+                # 1. Copy verified ZentyQuetry-v2.0.0-windows-x64.zip &amp; license.lic to Air-Gap Node<br>
                 # 2. Verify package &amp; rule-pack integrity before execution:<br>
-                CertUtil -hashfile ZentyQuetry-v1.0.0-windows-x64.zip SHA256<br>
+                CertUtil -hashfile ZentyQuetry-v2.0.0-windows-x64.zip SHA256<br>
                 python sentinelops.py zqfeed verify --out rules.zqfeed
               </div>
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.6rem;">

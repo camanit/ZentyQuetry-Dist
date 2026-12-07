@@ -3,7 +3,7 @@
 
 const TRANSLATIONS = {
   en: {
-    brandTag: "V.1.0 ENTERPRISE",
+    brandTag: "V.2.0 ENTERPRISE",
     navOverview: "Overview",
     navSndl: "Mosca Simulator",
     navEcosystem: "Architecture",
@@ -113,7 +113,7 @@ const TRANSLATIONS = {
     upgGuideTitle: "Quick Upgrade & License Activation Guide",
     upgGuideDesc: "Simple steps to update application binaries or activate Professional / Enterprise Sovereign licenses in offline air-gap mode.",
     upgStep1Title: "Download Latest Binary / Release",
-    upgStep1Desc: "Download the <code>ZentyQuetry-v1.0.0-windows-x64.zip</code> package from the official repository. Extract and replace binary files or run directly without clearing existing configuration.",
+    upgStep1Desc: "Download the <code>ZentyQuetry-v2.0.0-windows-x64.zip</code> package from the official repository. Extract and replace binary files or run directly without clearing existing configuration.",
     upgStep2Title: "Verify Hardware Node ID",
     upgStep2Desc: "Open the desktop app, copy your machine's <code>Node ID</code> in <em>Subscription & License</em> (e.g., <code>ZQ-NODE-XXXX-XXXX</code>) as the anti-duplication hardware identity.",
     upgStep3Title: "Issue Cryptographic License",
@@ -134,7 +134,7 @@ const TRANSLATIONS = {
   },
 
   id: {
-    brandTag: "V.1.0 ENTERPRISE",
+    brandTag: "V.2.0 ENTERPRISE",
     navOverview: "Ikhtisar",
     navSndl: "Simulator Mosca",
     navEcosystem: "Arsitektur",
@@ -239,7 +239,7 @@ const TRANSLATIONS = {
     upgGuideTitle: "Panduan Cepat Upgrade Versi & Aktivasi Lisensi",
     upgGuideDesc: "Langkah mudah memperbarui binary aplikasi atau mengaktifkan lisensi Professional / Enterprise Sovereign secara luring (offline air-gap).",
     upgStep1Title: "Unduh Binary / Rilis Terbaru",
-    upgStep1Desc: "Unduh paket <code>ZentyQuetry-v1.0.0-windows-x64.zip</code> dari repositori resmi. Ekstrak dan ganti file biner atau jalankan langsung tanpa menghapus konfigurasi lama.",
+    upgStep1Desc: "Unduh paket <code>ZentyQuetry-v2.0.0-windows-x64.zip</code> dari repositori resmi. Ekstrak dan ganti file biner atau jalankan langsung tanpa menghapus konfigurasi lama.",
     upgStep2Title: "Periksa Hardware Node ID",
     upgStep2Desc: "Buka aplikasi desktop, salin <code>Node ID</code> mesin Anda di menu <em>Subscription & License</em> (misal: <code>ZQ-NODE-XXXX-XXXX</code>) sebagai identitas hardware anti-duplikasi.",
     upgStep3Title: "Terbitkan Lisensi Kriptografi",
@@ -438,10 +438,12 @@ function _handleSessionInvalidated(reason) {
       window.switchView('tenant-dash', 'tenant');
       _renderDesktopHeaderBar(nodeId, window._licenseStatus);
       _applyDesktopSeparation();
+      if (typeof window.applySubPanelTierGating === 'function') window.applySubPanelTierGating();
     }
 
   } catch (e) {
     window._licenseStatus = { status: 'COMMUNITY', plan: 'COMMUNITY', features: ['cbom_scanner'] };
+    if (typeof window.applySubPanelTierGating === 'function') window.applySubPanelTierGating();
     console.warn('[License] Bootstrap fallback:', e.message);
   }
 })();
@@ -1086,6 +1088,56 @@ window.getCurrentPlanTier = function() {
   return 'COMMUNITY';
 };
 
+const SUBPANEL_TIER_LOCKS = [
+  { id: 'phase10-device-guard-card', requiredTier: 'PROFESSIONAL', labelEn: 'Device/EV 4-Layer & OTA Trust Guard', labelId: 'Device/EV 4-Layer & OTA Trust Guard' },
+  { id: 'blast-radius-card', requiredTier: 'PROFESSIONAL', labelEn: 'Blast-Radius & Cross-Boundary CBOM Graph', labelId: 'Grafik Blast-Radius & Lintas Batas CBOM' },
+  { id: 'phase9-code-radar-card', requiredTier: 'PROFESSIONAL', labelEn: 'Shift-Left Legacy Code & Default Drift Radar', labelId: 'Radar Kode Legacy Shift-Left & Drift' }
+];
+
+window.applySubPanelTierGating = function() {
+  const currentTier = window.getCurrentPlanTier();
+  const isId = (typeof currentLang !== 'undefined' && currentLang === 'id');
+  SUBPANEL_TIER_LOCKS.forEach(spec => {
+    const card = document.getElementById(spec.id);
+    if (!card) return;
+    const isAllowed = (spec.requiredTier === 'PROFESSIONAL')
+      ? (currentTier === 'PROFESSIONAL' || currentTier === 'ENTERPRISE')
+      : (currentTier === 'ENTERPRISE');
+    let overlay = card.querySelector('.subpanel-tier-lock-banner');
+    const children = card.querySelectorAll(':scope > *:not(.subpanel-tier-lock-banner)');
+    if (!isAllowed) {
+      children.forEach(el => { el.style.display = 'none'; });
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.className = 'subpanel-tier-lock-banner tier-locked-overlay';
+        overlay.style.minHeight = '190px';
+        overlay.style.padding = '1.5rem';
+        card.prepend(overlay);
+      }
+      overlay.style.display = 'flex';
+      const label = isId ? spec.labelId : spec.labelEn;
+      overlay.innerHTML = `
+        <div style="font-size: 2rem; margin-bottom: 0.4rem;">🔒</div>
+        <span class="badge-tier pro" style="font-size: 0.72rem; padding: 3px 10px; margin-bottom: 0.5rem;">
+          ${isId ? 'PAKET PROFESSIONAL DIBUTUHKAN' : 'PROFESSIONAL PLAN REQUIRED'}
+        </span>
+        <h4 style="color: var(--text-main); font-size: 1.05rem; margin: 0 0 0.35rem 0;">${label}</h4>
+        <p style="color: var(--text-muted); font-size: 0.82rem; max-width: 440px; margin: 0 0 1rem 0;">
+          ${isId
+            ? `Fitur lanjutan V2.0 ini terkunci pada paket <strong style="color: var(--accent-cyan);">${currentTier}</strong>. Upgrade ke Professional atau Enterprise Sovereign untuk mengakses.`
+            : `This V2.0 advanced capability is locked on <strong style="color: var(--accent-cyan);">${currentTier}</strong>. Upgrade to Professional or Enterprise Sovereign to unlock.`}
+        </p>
+        <button class="btn-primary" style="padding: 6px 14px; font-size: 0.82rem;" onclick="document.querySelector('[data-tab=tab-tenant-license]').click()">
+          ${isId ? 'Lihat Paket &amp; Aktivasi Lisensi &rarr;' : 'View Plans &amp; Activate License &rarr;'}
+        </button>
+      `;
+    } else {
+      if (overlay) overlay.style.display = 'none';
+      children.forEach(el => { el.style.display = ''; });
+    }
+  });
+};
+
 // Dashboard Tab Navigation (With Auto-Hide Drawer on Mobile & Plan Tier Gating)
 function initDashboardTabs() {
   document.querySelectorAll(".sidebar-btn[data-tab]").forEach(btn => {
@@ -1164,6 +1216,9 @@ function initDashboardTabs() {
       }
 
       // Auto refresh hooks on tab view
+      if (typeof window.applySubPanelTierGating === 'function') {
+        window.applySubPanelTierGating();
+      }
       if (targetPaneId === 'tab-tenant-reports' && typeof window.applyReportFilters === 'function') {
         window.applyReportFilters();
       }
@@ -2147,16 +2202,30 @@ window.openExecutiveCertModal = async function() {
     issueDateEl.textContent = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   }
 
-  // Cryptographic deterministic Merkle proof
+  // Cryptographic deterministic Merkle proof (RFC 9162 aligned SHA-256)
   if (merkleRootEl) {
-    const rawSeed = `${window.currentTenantId}:${score}:${now.toISOString().slice(0, 10)}`;
-    let hash = 0;
-    for (let i = 0; i < rawSeed.length; i++) {
-      hash = ((hash << 5) - hash) + rawSeed.charCodeAt(i);
-      hash |= 0;
+    let resolvedRoot = '';
+    try {
+      const auditRes = await fetch('/api/audit?limit=1');
+      if (auditRes.ok) {
+        const auditData = await auditRes.json();
+        if (auditData && auditData.merkle_root) {
+          resolvedRoot = auditData.merkle_root;
+        }
+      }
+    } catch (_) { /* Fallback to Web Crypto SHA-256 below */ }
+
+    if (!resolvedRoot) {
+      const payloadStr = `${window.currentTenantId || 'local'}:${score}:${total}:${now.toISOString().slice(0, 10)}`;
+      if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(payloadStr));
+        const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        resolvedRoot = `0x${hex}`;
+      } else {
+        resolvedRoot = 'SHA256-UNAVAILABLE-SECURE-CONTEXT-REQUIRED';
+      }
     }
-    const hex = Math.abs(hash).toString(16).padStart(8, '0');
-    merkleRootEl.textContent = `0x7f9a${hex}4ce37d89045b12da6a782e4f019b88301c34a9ef12bb09c8e192ffaa`;
+    merkleRootEl.textContent = resolvedRoot;
   }
 
   // Populate dynamic frameworks table in cert if available
