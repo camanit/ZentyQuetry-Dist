@@ -20,17 +20,10 @@ if exist "ZentyQuetry.exe" (
     goto end
 )
 
-:: Fallback untuk mode source Python
-echo [*] ZentyQuetry.exe tidak ditemukan, menjalankan via Python runtime...
-python --version >nul 2>&1
-if errorlevel 1 (
-    echo [ERROR] Python tidak terdeteksi di PATH!
-    echo         Silakan unduh ZentyQuetry.exe atau pasang Python 3.9+.
-    pause
-    exit /b 1
-)
-
-python desktop_runner.py
+echo [ERROR] ZentyQuetry.exe tidak ditemukan di folder ini!
+echo         Silakan unduh paket rilis ZentyQuetry-v2.0.0-windows-x64.zip.
+pause
+exit /b 1
 
 :end
 exit /b 0

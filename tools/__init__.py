@@ -1,1 +1,0 @@
-# ZentyQuetry tools package

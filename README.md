@@ -61,73 +61,41 @@ Saat rilis versi baru diterbitkan (misalnya dari `v1.0.0` ke `v2.0.0`), Anda dap
 ### Metode 1: Distribusi Biner Mandiri (`ZentyQuetry.exe`)
 1. Unduh arsip rilis terbaru `ZentyQuetry-v2.0.0-windows-x64.zip` dari [GitHub Releases](https://github.com/camanit/ZentyQuetry-Dist/releases).
 2. Tutup aplikasi yang sedang berjalan (`stop-zentyquetry.bat` atau tutup jendela aplikasi).
-3. Ekstrak dan timpa berkas `ZentyQuetry.exe`, `desktop.html`, `desktop_app.js`, dan `styles.css` ke direktori instalasi Anda.
+3. Ekstrak dan timpa berkas `ZentyQuetry.exe` ke direktori instalasi Anda (UI, aset visual, dan public key verifikasi sudah tertanam aman di dalam biner tunggal `ZentyQuetry.exe`).
 4. **PENTING**: Berkas `license.lic` yang sudah ada **TIDAK PERLU DIUBAH ATAU DIHAPUS**.
-5. Jalankan kembali `ZentyQuetry.exe`. Sistem akan langsung berjalan pada versi baru dengan paket lisensi tetap aktif secara otomatis!
-
-### Metode 2: Pembaruan Lingkungan Git Source
-```bash
-git pull origin main
-# Untuk menjalankan desktop mode:
-python desktop_runner.py
-# Atau jalankan script batch:
-start-zentyquetry.bat
-```
+5. Jalankan kembali `ZentyQuetry.exe` atau `start-zentyquetry.bat`. Sistem akan langsung berjalan pada versi baru dengan paket lisensi tetap aktif secara otomatis!
 
 ---
 
-## 🔑 Panduan Penerbitan & Aktivasi Lisensi Luring (Air-Gap)
+## 🔑 Panduan Aktivasi Lisensi Luring (Air-Gap)
 
-ZentyQuetry menggunakan kriptografi asimetris **Ed25519** untuk menandatangani berkas lisensi digital secara luring. Lisensi ini mengunci hak akses ke perangkat keras fisik (*Hardware Node-Locking*) guna mencegah duplikasi ilegal pada data center tertutup (*air-gapped*).
+ZentyQuetry menggunakan kriptografi asimetris **Ed25519** untuk memverifikasi berkas lisensi digital secara luring terhadap kunci publik resmi yang tertanam di dalam `ZentyQuetry.exe`. Lisensi ini mengunci hak akses ke perangkat keras fisik (*Hardware Node-Locking*) guna mencegah duplikasi ilegal pada data center tertutup (*air-gapped*).
 
 ### Langkah 1: Periksa Hardware Node ID Mesin Target
-1. Jalankan aplikasi desktop ZentyQuetry.
+1. Jalankan `ZentyQuetry.exe` atau `start-zentyquetry.bat`.
 2. Buka tab **Subscription & License** (atau lihat di status bar atas).
 3. Salin kode Node ID perangkat Anda, contoh:
    ```text
    ZQ-NODE-5161-202A-F79C-05C7
    ```
 
-### Langkah 2: Terbitkan Berkas Lisensi (`license.lic`)
-1. Buka portal **License Authority** pengembang:
-   * Jalankan `generate-license.bat` atau perintah:
-     ```bash
-     python license_generator.py
-     ```
-   * Buka browser pada alamat: `http://127.0.0.1:9528`
-2. Masukkan **Nama Organisasi** dan **Email PIC**.
-3. Pilih **Tier Lisensi**:
-   * Pilih **`⭐ Professional`** untuk workstation developer / CI/CD pipeline.
-   * Pilih **`👑 Enterprise Sovereign`** untuk implementasi penuh air-gap tanpa batas.
-4. Pada kotak **Hardware Node ID**, tempelkan Node ID yang disalin pada Langkah 1 (atau klik tombol *Gunakan Node Ini*).
-5. Klik **`TANDA TANGANI & TERBITKAN FILE (.LIC)`**.
-6. Generator akan otomatis membuat dan menandatangani berkas `license.lic`.
+### Langkah 2: Minta & Tempatkan Berkas Lisensi Resmi (`license.lic`)
+1. Kirim **Nama Organisasi**, **Email PIC**, **Tier Lisensi** (`Professional` atau `Enterprise Sovereign`), dan **Hardware Node ID** Anda kepada administrator/penerbit lisensi CTARTech resmi.
+2. Setelah menerima berkas `license.lic` yang ditandatangani Ed25519, letakkan berkas tersebut di folder yang sama dengan `ZentyQuetry.exe`.
 
-### Langkah 3: Penempatan Berkas & Verifikasi Instan
+### Langkah 3: Verifikasi Instan (Offline)
 1. Pastikan berkas `license.lic` berada di direktori root aplikasi ZentyQuetry.
 2. Buka atau muat ulang (*refresh*) aplikasi desktop ZentyQuetry.
-3. Node server secara otomatis memvalidasi tanda tangan kriptografi Ed25519 dan mengaktifkan seluruh modul berlisensi **tanpa perlu koneksi internet**.
+3. Engine verifikasi internal `ZentyQuetry.exe` secara otomatis memvalidasi tanda tangan kriptografi Ed25519 dan mengaktifkan seluruh modul berlisensi **tanpa perlu koneksi internet**.
 
 ---
 
-## 💻 Menjalankan Aplikasi di Berbagai Lingkungan
-
-### 1. Menjalankan Desktop App Mandiri (Windows)
+## 💻 Menjalankan Aplikasi Desktop Mandiri (Windows)
 Double-click `ZentyQuetry.exe` atau jalankan via terminal:
 ```cmd
 start-zentyquetry.bat
 ```
-Aplikasi akan membuka jendela *Chromium App Mode* mandiri pada port lokal `http://127.0.0.1:9527`.
-
-### 2. Menjalankan SentinelOps Daemon untuk Scan Lokal
-```bash
-python sentinelops.py scan --mode=EDGE_DAEMON --target=localhost:443
-```
-
-### 3. Menjalankan Suite Pengujian (Unit Tests)
-```bash
-python -m unittest discover tests
-```
+Aplikasi akan membuka jendela *Chromium App Mode* mandiri pada port lokal `http://127.0.0.1:9527`. Untuk menghentikan daemon lokal, jalankan `stop-zentyquetry.bat`.
 
 ---
 
