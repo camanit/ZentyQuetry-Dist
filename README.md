@@ -1,7 +1,7 @@
 # ZentyQuetry™ Enterprise PQC Platform
 **Post-Quantum Cryptography (PQC), CBOM Deep Discovery & Cryptographic Agility Migration Platform**
 
-[![Status](https://img.shields.io/badge/Release-V.2.3%20ENTERPRISE-10b981?style=flat&logo=shield)](https://github.com/camanit/ZentyQuetry)
+[![Status](https://img.shields.io/badge/Release-V.2.4%20ENTERPRISE-10b981?style=flat&logo=shield)](https://github.com/camanit/ZentyQuetry)
 [![PQC Standards](https://img.shields.io/badge/NIST-FIPS%20203%20%7C%20204%20%7C%20205-purple?style=flat)](https://csrc.nist.gov/publications/detail/fips/203/final)
 [![FIPS Kepatuhan](https://img.shields.io/badge/Compliance-FIPS%20140--3%20Hybrid-06b6d4?style=flat)]()
 [![Hardware Lock](https://img.shields.io/badge/Air--Gap-Hardware%20Node%20Binding-f59e0b?style=flat)]()
@@ -10,7 +10,8 @@ ZentyQuetry™ adalah platform enterprise terpadu untuk memantau, memetakan, men
 
 ---
 
-## ✨ Pembaruan Terbaru V2.3.0 (Fase 11–15)
+## ✨ Pembaruan Terbaru V2.4.0 (Fase 11–16)
+* **Universal Crypto Sidecar & Multi-Language Thin Plugin SDK (Fase 16)**: Endpoint OpenAPI 3.1.0 lokal (`http://127.0.0.1:9527/api/v1/plugin/{policy,sign,verify,wrap-key,unwrap-key}`), scoped `X-ZQ-Plugin-Token`, proteksi `Host`/`Origin` anti-CSRF, format envelope seragam `zq.env.aes256gcm.v1` + auto-`rewrap_envelope` untuk **.NET / ASP.NET Core**, **PHP / Laravel / WordPress**, **Node.js / Next.js**, **Python**, & **Go**, serta CLI `sentinelops.py plugin`.
 * **V6 Orchestrator & Air-Gap Sync (Fase 11–12)**: Kebijakan per zona (`dmz_edge`, `internal_core`, `airgapped_ot_iot`, `ai_data_pipeline`), `drift_sentinel` R1–R6, sinkronisasi `.zqfeed` & delta Ed25519 anti-replay, active `X25519MLKEM768` probe, passive ClientHello sniffer, IaC scanner, & Vendor PQC Readiness Index.
 * **Assurance & Post-2026 Horizon (Fase 13–14)**: `Crypto Maturity Score` (Anti-Monokultur A+ Gate & Edge vs. Internal mTLS Split), What-If Sandbox (`AI-Day Shock`, `ECDSA P-256 CA Distrust Mar 2027`, `Sovereign 30-Year`), Service Mesh MTU Auditor, PQC Library CVE Guard, Multi-Jurisdiction Overlay, Control-Plane/OIDC/DNSSEC, & MTC Readiness.
 * **Operational Resilience, Confidence & DR Failover Parity (Fase 15)**:
@@ -66,10 +67,10 @@ ZentyQuetry™ adalah platform enterprise terpadu untuk memantau, memetakan, men
 
 ## 🔄 Panduan Upgrade Versi Aplikasi (Zero-Downtime)
 
-Saat rilis versi baru diterbitkan (misalnya ke `v2.3.0`), Anda dapat memperbarui aplikasi tanpa khawatir kehilangan konfigurasi maupun lisensi aktif:
+Saat rilis versi baru diterbitkan (misalnya ke `v2.4.0`), Anda dapat memperbarui aplikasi tanpa khawatir kehilangan konfigurasi maupun lisensi aktif:
 
 ### Metode 1: Distribusi Biner Mandiri (`ZentyQuetry.exe`)
-1. Unduh arsip rilis terbaru `ZentyQuetry-v2.3.0-windows-x64.zip` dari [GitHub Releases](https://github.com/camanit/ZentyQuetry-Dist/releases/tag/v2.3.0).
+1. Unduh arsip rilis terbaru `ZentyQuetry-v2.4.0-windows-x64.zip` dari [GitHub Releases](https://github.com/camanit/ZentyQuetry-Dist/releases/tag/v2.4.0).
 2. Tutup aplikasi yang sedang berjalan (`stop-zentyquetry.bat` atau tutup jendela aplikasi).
 3. Ekstrak dan timpa berkas `ZentyQuetry.exe` ke direktori instalasi Anda (UI, aset visual, dan public key verifikasi sudah tertanam aman di dalam biner tunggal `ZentyQuetry.exe`).
 4. **PENTING**: Berkas `license.lic` yang sudah ada **TIDAK PERLU DIUBAH ATAU DIHAPUS**.
