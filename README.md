@@ -110,6 +110,14 @@ Aplikasi akan membuka jendela *Chromium App Mode* mandiri pada port lokal `http:
 
 ---
 
+## 🧩 Integrasi Aplikasi Lain (Sidecar OpenAPI & Thin Plugin SDK)
+Aplikasi lain di mesin yang sama (**ASP.NET Core/.NET**, **Laravel/WordPress**, **Next.js Server**, **Python**, **Go**) dapat memanggil kontrak lokal `http://127.0.0.1:9527/api/v1/plugin` (`/policy`, `/sign`, `/verify`, `/wrap-key`, `/unwrap-key`, serta spesifikasi `GET /api/v1/plugin/openapi.yaml`). Lihat SDK lengkap di [camanit/ZentyQuetry `sdk/`](https://github.com/camanit/ZentyQuetry/tree/main/sdk).
+
+* **Aturan 1 — Token Khusus Sisi Server:** Jangan pernah meletakkan `X-ZQ-Plugin-Token` di browser/Client Component Next.js atau skrip publik WordPress—panggil hanya dari *Server Actions*, *Route Handlers*, *Service Provider*, `mu-plugin`, atau backend DI service (.NET).
+* **Aturan 2 — Topologi Daemon:** Gunakan `http://127.0.0.1:9527/api/v1/plugin` bila satu mesin dengan `ZentyQuetry.exe`; untuk server terpisah wajib lewat jaringan privat / **ZentyTunnel mTLS** dan dilarang membuka port kriptografi mentah ke internet publik.
+
+---
+
 ## 🛡️ Standar Kepatuhan & Regulasi yang Didukung
 * **NIST FIPS 203**: Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM-768 / ML-KEM-1024).
 * **NIST FIPS 204**: Module-Lattice-Based Digital Signature Standard (ML-DSA-65).
