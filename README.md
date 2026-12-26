@@ -10,6 +10,14 @@ ZentyQuetry™ adalah platform enterprise terpadu untuk memantau, memetakan, men
 
 ---
 
+## 🧪 Pre-Release `v2.5.0-rfc.1` — Fase 17 (`RFC / EXPERIMENTAL`)
+> **Production Stable tetap `v2.4.0`**. Paket pratinjau `v2.5.0-rfc.1` menyertakan pratinjau **Fase 17 (`RFC / EXPERIMENTAL`)** yang terpisah dari status kepatuhan produksi:
+* **Kontrak `ZentyGlobal v2-rfc17` & Pemisahan Lab vs. Attestation**: Validasi `LAB_BENCHMARK` vs. `COMPLIANCE_ATTESTATION` di UI Desktop (`#phase17-rfc-card`), API `/api/v6/phase17/rfc`, dan CLI `rfc17`.
+* **Partner Clearing Preflight & Enclave Preset**: Evaluasi RKL (*Remote Key Loading*), kategori `DROP_IN_ROTATION` vs. `API_CODE_REFACTOR`, serta zona `payment_atm_enclave` & `cellular_sim_enclave`.
+* **Sinergi Lintas Sektor (`ZentyTelcoPQC`)**: Kompatibel dengan format bukti & benchmark seluler **ZentyTelcoPQC** (`v0.1.0-alpha.1`).
+
+---
+
 ## ✨ Pembaruan Terbaru V2.4.0 (Fase 11–16)
 * **Universal Crypto Sidecar & Multi-Language Thin Plugin SDK (Fase 16)**: Endpoint OpenAPI 3.1.0 lokal (`http://127.0.0.1:9527/api/v1/plugin/{policy,sign,verify,wrap-key,unwrap-key}`), scoped `X-ZQ-Plugin-Token`, proteksi `Host`/`Origin` anti-CSRF, format envelope seragam `zq.env.aes256gcm.v1` + auto-`rewrap_envelope` untuk **.NET / ASP.NET Core**, **PHP / Laravel / WordPress**, **Node.js / Next.js**, **Python**, & **Go**, serta CLI `sentinelops.py plugin`.
 * **V6 Orchestrator & Air-Gap Sync (Fase 11–12)**: Kebijakan per zona (`dmz_edge`, `internal_core`, `airgapped_ot_iot`, `ai_data_pipeline`), `drift_sentinel` R1–R6, sinkronisasi `.zqfeed` & delta Ed25519 anti-replay, active `X25519MLKEM768` probe, passive ClientHello sniffer, IaC scanner, & Vendor PQC Readiness Index.
