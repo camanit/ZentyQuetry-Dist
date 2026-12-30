@@ -10,12 +10,12 @@ ZentyQuetry™ adalah platform enterprise terpadu untuk memantau, memetakan, men
 
 ---
 
-## 🧪 Pre-Release `v2.5.0-rfc.4` — Fase 17–21 (`RFC / EXPERIMENTAL`)
-> **Production Stable tetap `v2.4.0`**. Paket pratinjau `v2.5.0-rfc.4` menyertakan pratinjau **Fase 17–21 (`RFC / EXPERIMENTAL`)** yang terpisah dari status kepatuhan produksi:
+## 🧪 Pre-Release `v2.5.0-rfc.5` — Fase 17–21 (`RFC / EXPERIMENTAL`)
+> **Production Stable tetap `v2.4.0`**. Paket pratinjau `v2.5.0-rfc.5` menyertakan pratinjau **Fase 17–21 (`RFC / EXPERIMENTAL`)** yang terpisah dari status kepatuhan produksi:
 * **Kontrak `ZentyGlobal v2-rfc17`, Enclave & Maritime Subsea (Fase 17)**: Validasi `LAB_BENCHMARK` vs. `COMPLIANCE_ATTESTATION`, RKL Clearing, enclave `payment_atm_enclave` / `cellular_sim_enclave`, dan `maritime_subsea` di UI `#phase17-rfc-card`, `/api/v6/phase17/rfc`, dan CLI `rfc17`.
 * **Dual-Horizon (`Y_conf` vs. `Ya`) & RFC 4998 ERS (Fase 18)**: Pemisahan risiko kerahasiaan vs. keabsahan jangka panjang arsip (`ERS_PRESERVE` vs. `RE_SIGN`) dengan `ArchiveTimeStampChain` `SLH-DSA` di UI `#phase18-19-rfc-card`, `/api/v6/phase18/evidence`, dan CLI `phase18`.
 * **Deterministic AI Gate & DPO Assurance Brief (Fase 19)**: Validator deterministik (`AI_SUGGESTION_UNVERIFIED` -> `DETERMINISTICALLY_VERIFIED`), otomasi retensi UU PDP + *Redaction Tombstone*, dan ekspor brief non-teknis via `/api/v6/phase19/assurance` dan CLI `phase19`.
-* **Execution Assurance Gate & Fail-Closed Circuit Breaker (Fase 20)**: Pemisahan verifikasi PQC dari izin eksekusi (`v2-rfc20`), *Action-Bound Capability* sekali pakai (`<= 120s`), *Agentic Blast-Radius Circuit Breaker*, *Hardware Witness* (`ZentyRaspy`/FIDO2), mode *fail-closed*, dan rekonsiliasi *bypass* (`ancaman.id` + `ZentyTeamsCore WORM`) via `/api/v6/phase20/execution-gate`, CLI `phase20`, dan `#phase20-rfc-card`.
+* **Execution Assurance Gate & Fail-Closed Circuit Breaker (Fase 20)**: Pemisahan verifikasi PQC dari izin eksekusi (`v2-rfc20`), *Action-Bound Capability* sekali pakai (`<= 120s`), persistensi SQLite anti-replay (`state_db_path`), verifikasi tantangan-respons **Ed25519 witness + monotonic counter**, **8-Vector Negative Suite** (termasuk *Silent-Green Upstream Compromise*), *Agentic Blast-Radius Circuit Breaker*, *Hardware Witness* (`ZentyRaspy`/FIDO2), mode *fail-closed*, dan rekonsiliasi *bypass* (`ancaman.id` + `ZentyTeamsCore WORM`) via `/api/v6/phase20/execution-gate`, CLI `phase20`, dan `#phase20-rfc-card`.
 * **Failure-Mode-Aware PQC & 10-Sector Chaos Matrix (`RFC-PQC-REL` / Fase 21)**: Gate rotasi berbasis FMEA RPN, degradasi link & MTBF/MTTR (`v2-rfc21`), epoch monotonik *clock skew*, degradasi otonomi AI, pemisahan `FAIL_CLOSED` kripto vs. `DETERMINISTIC_FAIL_SAFE`/`LIMP_HOME` fisik, serta 4 kategori taksonomi kegagalan lintas 10 sektor + `ZentyRaspy` via `/api/v6/phase21/reliability`, CLI `phase21`, dan `#phase21-rfc-card`.
 
 ---
