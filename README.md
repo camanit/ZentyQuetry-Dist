@@ -10,11 +10,12 @@ ZentyQuetry™ adalah platform enterprise terpadu untuk memantau, memetakan, men
 
 ---
 
-## 🧪 Pre-Release `v2.5.0-rfc.2` — Fase 17–19 (`RFC / EXPERIMENTAL`)
-> **Production Stable tetap `v2.4.0`**. Paket pratinjau `v2.5.0-rfc.2` menyertakan pratinjau **Fase 17–19 (`RFC / EXPERIMENTAL`)** yang terpisah dari status kepatuhan produksi:
+## 🧪 Pre-Release `v2.5.0-rfc.3` — Fase 17–20 (`RFC / EXPERIMENTAL`)
+> **Production Stable tetap `v2.4.0`**. Paket pratinjau `v2.5.0-rfc.3` menyertakan pratinjau **Fase 17–20 (`RFC / EXPERIMENTAL`)** yang terpisah dari status kepatuhan produksi:
 * **Kontrak `ZentyGlobal v2-rfc17`, Enclave & Maritime Subsea (Fase 17)**: Validasi `LAB_BENCHMARK` vs. `COMPLIANCE_ATTESTATION`, RKL Clearing, enclave `payment_atm_enclave` / `cellular_sim_enclave`, dan `maritime_subsea` di UI `#phase17-rfc-card`, `/api/v6/phase17/rfc`, dan CLI `rfc17`.
 * **Dual-Horizon (`Y_conf` vs. `Ya`) & RFC 4998 ERS (Fase 18)**: Pemisahan risiko kerahasiaan vs. keabsahan jangka panjang arsip (`ERS_PRESERVE` vs. `RE_SIGN`) dengan `ArchiveTimeStampChain` `SLH-DSA` di UI `#phase18-19-rfc-card`, `/api/v6/phase18/evidence`, dan CLI `phase18`.
 * **Deterministic AI Gate & DPO Assurance Brief (Fase 19)**: Validator deterministik (`AI_SUGGESTION_UNVERIFIED` -> `DETERMINISTICALLY_VERIFIED`), otomasi retensi UU PDP + *Redaction Tombstone*, dan ekspor brief non-teknis via `/api/v6/phase19/assurance` dan CLI `phase19`.
+* **Execution Assurance Gate & Fail-Closed Circuit Breaker (Fase 20)**: Pemisahan verifikasi PQC dari izin eksekusi (`v2-rfc20`), *Action-Bound Capability* sekali pakai (`<= 120s`), *Agentic Blast-Radius Circuit Breaker*, *Hardware Witness* (`ZentyRaspy`/FIDO2), mode *fail-closed*, dan rekonsiliasi *bypass* (`ancaman.id` + `ZentyTeamsCore WORM`) via `/api/v6/phase20/execution-gate`, CLI `phase20`, dan `#phase20-rfc-card`.
 
 ---
 
